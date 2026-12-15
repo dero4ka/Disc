@@ -5,42 +5,66 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.throwndiscs.entity.DiscEntity;
 
 public class DiscItem extends Item {
-    private final DiscAbility ability;
+    private final DiscTier tier;
 
-    public DiscItem(Properties properties, DiscAbility ability) {
-        super(properties);
-        this.ability = ability;
+    public DiscItem(DiscTier tier) {
+        super(properties(tier));
+        this.tier = tier;
     }
 
-    public DiscAbility getAbility() {
-        return ability;
+    private static Item.Properties properties(DiscTier tier) {
+        Item.Properties p = new Item.Properties().durability(tier.durability());
+        if (tier == DiscTier.NETHERITE) p = p.fireResistant();
+        return p;
+    }
+
+    public DiscTier getTier() {
+        return tier;
+    }
+
+    @Override
+    public int getEnchantmentValue() {
+        return tier.enchantability();
+    }
+
+    @Override
+    public boolean isValidRepairItem(ItemStack stack, ItemStack repair) {
+        return repair.is(tier.repairItem());
     }
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
-        level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.SNOWBALL_THROW, SoundSource.PLAYERS, 0.5F,
-                0.4F / (level.getRandom().nextFloat() * 0.4F + 0.8F));
-
         if (!level.isClientSide) {
-            DiscEntity disc = new DiscEntity(level, player);
-            disc.setItem(stack.copyWithCount(1));
-            disc.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.6F, 1.0F);
-            level.addFreshEntity(disc);
+            // Прочность тратится на сам бросок (в творческом режиме - нет)
+            ItemStack thrown = stack.copyWithCount(1);
+            thrown.hurtAndBreak(1, player,
+                    hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
+
+            if (!thrown.isEmpty()) {
+                int slot = hand == InteractionHand.MAIN_HAND ? player.getInventory().selected : 40;
+                Vec3 look = player.getLookAngle();
+                DiscEntity disc = new DiscEntity(level, player, thrown, slot);
+                disc.setPos(player.getEyePosition().add(look.scale(0.4)).subtract(0, 0.2, 0));
+                disc.setDeltaMovement(look.scale(tier.speed()));
+                level.addFreshEntity(disc);
+            }
+            level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                    SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.8F, 1.3F);
         }
 
         player.awardStat(Stats.ITEM_USED.get(this));
-        player.getCooldowns().addCooldown(this, 10);
-        stack.consume(1, player); // в творческом режиме не тратится
+        stack.consume(1, player); // в творческом режиме диск остаётся в руке
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
 }

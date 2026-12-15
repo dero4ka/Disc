@@ -19,7 +19,7 @@ public class ThrownDiscs {
 
     private void addToCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
-            event.accept(ModItems.DIAMOND_DISC);
+            ModItems.ITEMS.getEntries().forEach(entry -> event.accept(entry.get()));
         }
     }
 }

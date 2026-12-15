@@ -14,8 +14,9 @@ public class ModEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<DiscEntity>> DISC = ENTITIES.register("disc",
             () -> EntityType.Builder.<DiscEntity>of(DiscEntity::new, MobCategory.MISC)
-                    .sized(0.4f, 0.4f)
-                    .clientTrackingRange(4)
-                    .updateInterval(10)
+                    .sized(0.5f, 0.5f)
+                    .clientTrackingRange(8)
+                    .updateInterval(1)
+                    .fireImmune()
                     .build("disc"));
 }

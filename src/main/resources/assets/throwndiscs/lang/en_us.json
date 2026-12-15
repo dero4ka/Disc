@@ -1,4 +1,10 @@
 {
-  "item.throwndiscs.diamond_disc": "Diamond Disc",
-  "entity.throwndiscs.disc": "Thrown Disc"
+  "item.throwndiscs.copper_disc": "Copper Throwing Disc",
+  "item.throwndiscs.iron_disc": "Iron Throwing Disc",
+  "item.throwndiscs.gold_disc": "Golden Throwing Disc",
+  "item.throwndiscs.diamond_disc": "Diamond Throwing Disc",
+  "item.throwndiscs.netherite_disc": "Netherite Throwing Disc",
+  "entity.throwndiscs.disc": "Throwing Disc",
+  "enchantment.throwndiscs.soaring": "Soaring",
+  "enchantment.throwndiscs.seeking": "Seeking"
 }
