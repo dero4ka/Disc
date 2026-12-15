@@ -2,6 +2,7 @@ package net.throwndiscs.entity;
 
 import java.util.HashSet;
 import java.util.Set;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -33,6 +34,7 @@ import net.throwndiscs.item.DiscItem;
 import net.throwndiscs.item.DiscTier;
 import net.throwndiscs.registry.ModEnchantments;
 import net.throwndiscs.registry.ModEntities;
+import net.throwndiscs.registry.ModItems;
 
 /**
  * Летящий диск: летит прямо, пробивает мобов, отскакивает от блоков
@@ -59,6 +61,10 @@ public class DiscEntity extends Projectile {
     private DiscTier tier = DiscTier.COPPER;
     private int soaring = 0;
     private int seeking = 0;
+    private int splitLevel = 0;
+    private boolean split = false;      // этот бросок уже раздваивался
+    private boolean clone = false;      // true = призрачная копия (никогда не становится предметом)
+    private ItemStack weapon = null;    // настоящий диск-родитель: только для расчёта чар/урона, не сохраняется
     private final Set<Integer> hitIds = new HashSet<>();
 
     public DiscEntity(EntityType<? extends DiscEntity> type, Level level) {
@@ -92,6 +98,8 @@ public class DiscEntity extends Projectile {
         tier = stack.getItem() instanceof DiscItem d ? d.getTier() : DiscTier.COPPER;
         soaring = ModEnchantments.level(level(), stack, ModEnchantments.SOARING);
         seeking = ModEnchantments.level(level(), stack, ModEnchantments.SEEKING);
+        splitLevel = ModEnchantments.level(level(), stack, ModEnchantments.SPLITTING);
+        weapon = stack;
         if (speed <= 0) speed = tier.speed();
         if (maxOutTicks < 0) {
             int base = DiscTier.BASE_FLIGHT_TICKS;
@@ -107,6 +115,10 @@ public class DiscEntity extends Projectile {
 
         if (level().isClientSide) {
             setPos(pos.add(vel));
+            return;
+        }
+        if (clone && weapon == null) { // копия после перезагрузки мира - просто исчезает
+            discard();
             return;
         }
         if (!initialised) initialise();
@@ -183,6 +195,7 @@ public class DiscEntity extends Projectile {
             case Z -> new Vec3(vel.x, vel.y, -vel.z);
         };
         setPos(hit.getLocation().add(Vec3.atLowerCornerOf(face.getNormal()).scale(0.15)));
+        trySplit(position(), reflected);
         level().playSound(null, getX(), getY(), getZ(), SoundEvents.ARROW_HIT, SoundSource.PLAYERS, 0.7F, 1.6F);
 
         bounces++;
@@ -198,6 +211,13 @@ public class DiscEntity extends Projectile {
 
     private void startReturn() {
         returning = true;
+        if (clone) { // копия не возвращается: просто растворяется
+            if (level() instanceof ServerLevel sl) {
+                sl.sendParticles(ParticleTypes.POOF, getX(), getY(), getZ(), 4, 0.1, 0.1, 0.1, 0.02);
+            }
+            discard();
+            return;
+        }
         hitIds.clear(); // на обратном пути каждого моба можно задеть ещё раз
     }
 
@@ -222,6 +242,10 @@ public class DiscEntity extends Projectile {
     }
 
     private void catchDisc(Entity owner) {
+        if (clone) {
+            discard();
+            return;
+        }
         if (owner instanceof Player player) {
             if (player.hasInfiniteMaterials()) { // в творческом диск и не покидал руку
                 discard();
@@ -257,6 +281,7 @@ public class DiscEntity extends Projectile {
 
             hitIds.add(e.getId());
             hurtTarget(e);
+            trySplit(from, getDeltaMovement());
             if (!returning && ++pierced >= tier.pierce()) {
                 startReturn();
                 return;
@@ -266,7 +291,7 @@ public class DiscEntity extends Projectile {
 
     private void hurtTarget(Entity target) {
         if (!(level() instanceof ServerLevel serverLevel)) return;
-        ItemStack weapon = getItem();
+        ItemStack weapon = this.weapon != null ? this.weapon : getItem();
         DamageSource source = damageSources().thrown(this, getOwner());
 
         // Острота / Небесная кара / Бич членистоногих и т.п. считаются самой игрой
@@ -283,12 +308,52 @@ public class DiscEntity extends Projectile {
     }
 
     private void dropAndDiscard() {
+        if (clone) { // копия НИКОГДА не выдаёт предмет
+            discard();
+            return;
+        }
         Entity owner = getOwner();
         boolean creativeOwner = owner instanceof Player p && p.hasInfiniteMaterials();
         if (!creativeOwner && !getItem().isEmpty()) {
             spawnAtLocation(getItem().copy());
         }
         discard();
+    }
+
+    // ---------------------------------------------------------------- splitting
+
+    /**
+     * Зачарование "Раздвоение": при первом попадании (в блок или моба) создаём призрачные копии.
+     * Копия - отдельная сущность с призрачным предметом-картинкой: она бьёт и отскакивает,
+     * но не имеет настоящего предмета, не возвращается и не выпадает - дюпнуть диск нельзя.
+     * Копии сами не раздваиваются.
+     */
+    private void trySplit(Vec3 pos, Vec3 dir) {
+        if (clone || split || returning || splitLevel <= 0) return;
+        if (!(getOwner() instanceof LivingEntity ownerEntity) || dir.lengthSqr() < 1.0E-6) return;
+        split = true;
+
+        for (int i = 0; i < splitLevel; i++) {
+            double angle = Math.toRadians((i % 2 == 0 ? 30 : -30) * (i / 2 + 1));
+            Vec3 d = dir.normalize().yRot((float) angle).scale(speed);
+
+            DiscEntity c = new DiscEntity(level(), ownerEntity, new ItemStack(ModItems.ghostFor(tier)), slot);
+            c.clone = true;
+            c.initialised = true;
+            c.tier = tier;
+            c.weapon = getItem().copy(); // только для урона и зачарований
+            c.split = true;
+            c.speed = speed;
+            c.bounces = bounces;
+            c.pierced = pierced;
+            c.outTicks = outTicks;
+            c.maxOutTicks = outTicks + 12;
+            c.hitIds.addAll(hitIds);
+            c.setPos(pos);
+            c.setDeltaMovement(d);
+            level().addFreshEntity(c);
+        }
+        level().playSound(null, pos.x, pos.y, pos.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8F, 1.4F);
     }
 
     // ---------------------------------------------------------------- save/load
@@ -304,6 +369,8 @@ public class DiscEntity extends Projectile {
         tag.putInt("Bounces", bounces);
         tag.putInt("Pierced", pierced);
         tag.putBoolean("Returning", returning);
+        tag.putBoolean("Clone", clone);
+        tag.putBoolean("Split", split);
     }
 
     @Override
@@ -319,5 +386,7 @@ public class DiscEntity extends Projectile {
         bounces = tag.getInt("Bounces");
         pierced = tag.getInt("Pierced");
         returning = tag.getBoolean("Returning");
+        clone = tag.getBoolean("Clone");
+        split = tag.getBoolean("Split");
     }
 }

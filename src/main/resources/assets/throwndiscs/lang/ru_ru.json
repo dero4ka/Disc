@@ -6,5 +6,11 @@
   "item.throwndiscs.netherite_disc": "Незеритовый метательный диск",
   "entity.throwndiscs.disc": "Метательный диск",
   "enchantment.throwndiscs.soaring": "Парение",
-  "enchantment.throwndiscs.seeking": "Самонаведение"
+  "enchantment.throwndiscs.seeking": "Возврат",
+  "item.throwndiscs.copper_disc_ghost": "Медный призрачный диск",
+  "item.throwndiscs.iron_disc_ghost": "Железный призрачный диск",
+  "item.throwndiscs.gold_disc_ghost": "Золотой призрачный диск",
+  "item.throwndiscs.diamond_disc_ghost": "Алмазный призрачный диск",
+  "item.throwndiscs.netherite_disc_ghost": "Незеритовый призрачный диск",
+  "enchantment.throwndiscs.splitting": "Раздвоение"
 }

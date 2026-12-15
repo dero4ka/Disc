@@ -1,5 +1,6 @@
 package net.throwndiscs.registry;
 
+import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.throwndiscs.ThrownDiscs;
@@ -19,4 +20,25 @@ public class ModItems {
             ITEMS.register("diamond_disc", () -> new DiscItem(DiscTier.DIAMOND));
     public static final DeferredItem<DiscItem> NETHERITE_DISC =
             ITEMS.register("netherite_disc", () -> new DiscItem(DiscTier.NETHERITE));
+
+    // Призрачные диски: только визуал для копий от "Раздвоения". Предметами в игре не используются,
+    // в творческой вкладке их нет, дисками (броском/возвратом) они не являются.
+    private static DeferredItem<Item> ghost(String name) {
+        return ITEMS.register(name, () -> new Item(new Item.Properties().stacksTo(1)));
+    }
+    public static final DeferredItem<Item> COPPER_GHOST = ghost("copper_disc_ghost");
+    public static final DeferredItem<Item> IRON_GHOST = ghost("iron_disc_ghost");
+    public static final DeferredItem<Item> GOLD_GHOST = ghost("gold_disc_ghost");
+    public static final DeferredItem<Item> DIAMOND_GHOST = ghost("diamond_disc_ghost");
+    public static final DeferredItem<Item> NETHERITE_GHOST = ghost("netherite_disc_ghost");
+
+    public static Item ghostFor(DiscTier tier) {
+        return switch (tier) {
+            case COPPER -> COPPER_GHOST.get();
+            case IRON -> IRON_GHOST.get();
+            case GOLD -> GOLD_GHOST.get();
+            case DIAMOND -> DIAMOND_GHOST.get();
+            case NETHERITE -> NETHERITE_GHOST.get();
+        };
+    }
 }
