@@ -1,0 +1,17 @@
+.gradle/
+build/
+run/
+runs/
+out/
+bin/
+.idea/
+.vscode/
+.classpath
+.project
+.settings/
+*.iml
+*.ipr
+*.iws
+eclipse/
+logs/
+*.log
