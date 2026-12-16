@@ -112,14 +112,21 @@ for /f "delims=" %%b in ('git rev-parse --abbrev-ref HEAD') do set "BRANCH=%%b"
 echo.
 echo [INFO] Pushing branch %BRANCH%...
 git push -u origin %BRANCH%
-if errorlevel 1 (
-    echo.
-    echo [ERROR] Push failed. If the remote already has commits, run:
-    echo         git pull --rebase origin %BRANCH%
-    echo         and then run this file again.
-    pause
-    exit /b 1
-)
+if not errorlevel 1 goto tag_step
+
+echo.
+echo [INFO] Remote already has commits. Merging them, your local files win...
+git pull origin %BRANCH% --allow-unrelated-histories -X ours --no-edit
+if errorlevel 1 goto pull_failed
+git push -u origin %BRANCH%
+if errorlevel 1 goto pull_failed
+goto tag_step
+
+:pull_failed
+echo.
+echo [ERROR] Could not sync with GitHub. Check the messages above.
+pause
+exit /b 1
 
 :tag_step
 rem ===== 7. Optional release tag =====
