@@ -1,7 +1,0 @@
-{
-  "type": "minecraft:crafting_shaped",
-  "category": "equipment",
-  "pattern": [ "  M", " S ", "S  " ],
-  "key": { "M": { "tag": "minecraft:planks" }, "S": { "item": "minecraft:stick" } },
-  "result": { "id": "throwndiscs:wooden_spear", "count": 1 }
-}
