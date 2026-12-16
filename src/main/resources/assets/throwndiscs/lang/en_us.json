@@ -14,5 +14,9 @@
   "item.throwndiscs.netherite_disc_ghost": "Netherite Ghost Disc",
   "enchantment.throwndiscs.splitting": "Splitting",
   "enchantment.throwndiscs.drill": "Drill",
-  "enchantment.throwndiscs.magnet": "Magnet"
+  "enchantment.throwndiscs.magnet": "Magnet",
+  "enchantment.throwndiscs.grapple": "Grapple",
+  "item.throwndiscs.divine_disc": "Divine Disc",
+  "item.throwndiscs.divine_disc_ghost": "Divine Ghost Disc",
+  "item.throwndiscs.warden_mace": "Warden Mace"
 }

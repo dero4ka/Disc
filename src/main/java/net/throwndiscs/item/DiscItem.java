@@ -9,6 +9,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.throwndiscs.entity.DiscEntity;
@@ -22,8 +23,12 @@ public class DiscItem extends Item {
     }
 
     private static Item.Properties properties(DiscTier tier) {
-        Item.Properties p = new Item.Properties().durability(tier.durability());
+        // Божественный диск без прочности: hurtAndBreak ничего не делает, диск не ломается (стак - 1)
+        Item.Properties p = tier == DiscTier.DIVINE
+                ? new Item.Properties().stacksTo(1)
+                : new Item.Properties().durability(tier.durability());
         if (tier == DiscTier.NETHERITE) p = p.fireResistant();
+        if (tier == DiscTier.DIVINE) p = p.fireResistant().rarity(Rarity.EPIC);
         return p;
     }
 

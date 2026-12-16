@@ -15,6 +15,8 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Inventory;
@@ -63,6 +65,9 @@ public class DiscEntity extends Projectile {
     private int seeking = 0;
     private int splitLevel = 0;
     private boolean split = false;      // этот бросок уже раздваивался
+    private boolean grappleEnabled = false; // на диске есть зачарование Крюк
+    private boolean pulling = false;        // Крюк активирован: владелец притягивается к диску
+    private int pullTicks = 0;
     private boolean clone = false;      // true = призрачная копия (никогда не становится предметом)
     private ItemStack weapon = null;    // настоящий диск-родитель: только для расчёта чар/урона, не сохраняется
     private final Set<Integer> hitIds = new HashSet<>();
@@ -83,6 +88,31 @@ public class DiscEntity extends Projectile {
         builder.define(DATA_ITEM, ItemStack.EMPTY);
     }
 
+    /** Можно ли активировать Крюк (только настоящий диск с зачарованием, не копия). */
+    public boolean canGrapple() {
+        if (!initialised && !level().isClientSide) initialise();
+        return grappleEnabled && !clone;
+    }
+
+    public void startGrapple() {
+        pulling = true;
+        pullTicks = 0;
+    }
+
+    /** Притягивает владельца к диску; заканчивается, когда владелец долетел или вышло время. */
+    private void tickPull(Entity owner) {
+        Vec3 toDisc = position().subtract(owner.getBoundingBox().getCenter());
+        double dist = toDisc.length();
+        if (dist < 1.5 || ++pullTicks > 40) {
+            pulling = false;
+            return;
+        }
+        double power = Math.min(1.4, 0.6 + dist * 0.1);
+        owner.setDeltaMovement(toDisc.scale(power / dist));
+        owner.fallDistance = 0;
+        owner.hurtMarked = true; // синхронизировать скорость с клиентом
+    }
+
     public ItemStack getItem() {
         return this.getEntityData().get(DATA_ITEM);
     }
@@ -99,6 +129,7 @@ public class DiscEntity extends Projectile {
         soaring = ModEnchantments.level(level(), stack, ModEnchantments.SOARING);
         seeking = ModEnchantments.level(level(), stack, ModEnchantments.SEEKING);
         splitLevel = ModEnchantments.level(level(), stack, ModEnchantments.SPLITTING);
+        grappleEnabled = ModEnchantments.level(level(), stack, ModEnchantments.GRAPPLE) > 0;
         weapon = stack;
         if (speed <= 0) speed = tier.speed();
         if (maxOutTicks < 0) {
@@ -128,6 +159,8 @@ public class DiscEntity extends Projectile {
             dropAndDiscard();
             return;
         }
+
+        if (pulling) tickPull(owner);
 
         if (returning) {
             tickReturn(owner, pos, vel);
@@ -304,6 +337,18 @@ public class DiscEntity extends Projectile {
             }
             level().playSound(null, target.getX(), target.getY(), target.getZ(),
                     SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.8F, 1.0F);
+        }
+        if (tier == DiscTier.DIVINE && !clone) strikeLightning(serverLevel, target);
+    }
+
+    /** Божественный диск: две молнии в точку попадания (молнии не бьют по призрачным копиям). */
+    private void strikeLightning(ServerLevel serverLevel, Entity target) {
+        for (int i = 0; i < 2; i++) {
+            LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(serverLevel);
+            if (bolt == null) continue;
+            bolt.moveTo(target.getX(), target.getY(), target.getZ());
+            if (getOwner() instanceof ServerPlayer sp) bolt.setCause(sp);
+            serverLevel.addFreshEntity(bolt);
         }
     }
 

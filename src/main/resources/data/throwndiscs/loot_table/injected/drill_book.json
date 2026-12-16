@@ -7,7 +7,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:book",
-          "weight": 3,
+          "weight": 6,
           "functions": [
             {
               "function": "minecraft:set_enchantments",
@@ -20,7 +20,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:book",
-          "weight": 1,
+          "weight": 3,
           "functions": [
             {
               "function": "minecraft:set_enchantments",
@@ -31,8 +31,21 @@
           ]
         },
         {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_enchantments",
+              "enchantments": {
+                "throwndiscs:drill": 3
+              }
+            }
+          ]
+        },
+        {
           "type": "minecraft:empty",
-          "weight": 8
+          "weight": 20
         }
       ]
     }

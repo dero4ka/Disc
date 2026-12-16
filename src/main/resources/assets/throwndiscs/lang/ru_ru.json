@@ -14,5 +14,9 @@
   "item.throwndiscs.netherite_disc_ghost": "Незеритовый призрачный диск",
   "enchantment.throwndiscs.splitting": "Раздвоение",
   "enchantment.throwndiscs.drill": "Бур",
-  "enchantment.throwndiscs.magnet": "Магнит"
+  "enchantment.throwndiscs.magnet": "Магнит",
+  "enchantment.throwndiscs.grapple": "Крюк",
+  "item.throwndiscs.divine_disc": "Божественный диск",
+  "item.throwndiscs.divine_disc_ghost": "Божественный призрачный диск",
+  "item.throwndiscs.warden_mace": "Булава Вардена"
 }

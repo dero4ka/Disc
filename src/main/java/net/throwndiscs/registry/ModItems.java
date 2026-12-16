@@ -6,6 +6,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.throwndiscs.ThrownDiscs;
 import net.throwndiscs.item.DiscItem;
 import net.throwndiscs.item.DiscTier;
+import net.throwndiscs.item.WardenMaceItem;
 
 public class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ThrownDiscs.MODID);
@@ -20,6 +21,10 @@ public class ModItems {
             ITEMS.register("diamond_disc", () -> new DiscItem(DiscTier.DIAMOND));
     public static final DeferredItem<DiscItem> NETHERITE_DISC =
             ITEMS.register("netherite_disc", () -> new DiscItem(DiscTier.NETHERITE));
+    public static final DeferredItem<DiscItem> DIVINE_DISC =
+            ITEMS.register("divine_disc", () -> new DiscItem(DiscTier.DIVINE));
+    public static final DeferredItem<WardenMaceItem> WARDEN_MACE =
+            ITEMS.register("warden_mace", WardenMaceItem::new);
 
 
     // Призрачные диски: только визуал для копий от "Раздвоения". Предметами в игре не используются,
@@ -32,6 +37,7 @@ public class ModItems {
     public static final DeferredItem<Item> GOLD_GHOST = ghost("gold_disc_ghost");
     public static final DeferredItem<Item> DIAMOND_GHOST = ghost("diamond_disc_ghost");
     public static final DeferredItem<Item> NETHERITE_GHOST = ghost("netherite_disc_ghost");
+    public static final DeferredItem<Item> DIVINE_GHOST = ghost("divine_disc_ghost");
 
     public static Item ghostFor(DiscTier tier) {
         return switch (tier) {
@@ -40,6 +46,7 @@ public class ModItems {
             case GOLD -> GOLD_GHOST.get();
             case DIAMOND -> DIAMOND_GHOST.get();
             case NETHERITE -> NETHERITE_GHOST.get();
+            case DIVINE -> DIVINE_GHOST.get();
         };
     }
 }

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "#throwndiscs:discs"
+    "#throwndiscs:discs",
+    "throwndiscs:warden_mace"
   ]
 }

@@ -68,13 +68,18 @@ public class DrillEvents {
             offs2 = new int[] {0, s2};
         }
 
+        int depth = lvl >= 3 ? 3 : 1; // III: три слоя вглубь
+        Direction inward = face.getOpposite();
+
         drilling = true;
         try {
+          for (int k = 0; k < depth; k++) {
+            BlockPos layer = origin.relative(inward, k);
             for (int d1 : offs1) {
                 for (int d2 : offs2) {
-                    if (d1 == 0 && d2 == 0) continue;
+                    if (k == 0 && d1 == 0 && d2 == 0) continue;
                     if (tool.isEmpty() || player.getMainHandItem() != tool) return; // инструмент сломался
-                    BlockPos p = shift(shift(origin, a1, d1), a2, d2);
+                    BlockPos p = shift(shift(layer, a1, d1), a2, d2);
                     BlockState st = level.getBlockState(p);
                     if (st.isAir() || st.hasBlockEntity()) continue;
                     float hardness = st.getDestroySpeed(level, p);
@@ -83,6 +88,7 @@ public class DrillEvents {
                     player.gameMode.destroyBlock(p);
                 }
             }
+          }
         } finally {
             drilling = false;
         }

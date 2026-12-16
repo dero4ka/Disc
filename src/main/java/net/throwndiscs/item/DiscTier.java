@@ -14,7 +14,9 @@ public enum DiscTier {
     IRON     ( 7.0f,  250,    2,      3,     1.10,           14, () -> Items.IRON_INGOT),
     GOLD     ( 6.0f,   60,    4,      3,     1.50,           22, () -> Items.GOLD_INGOT),
     DIAMOND  (10.0f,  900,    2,      4,     1.20,           10, () -> Items.DIAMOND),
-    NETHERITE(12.0f, 1200,    3,      5,     1.30,           15, () -> Items.NETHERITE_INGOT);
+    NETHERITE(12.0f, 1200,    3,      5,     1.30,           15, () -> Items.NETHERITE_INGOT),
+    // Божественный диск: прочность 0 = бесконечная (см. DiscItem), 25 урона и две молнии в цель при каждом попадании (см. DiscEntity.hurtTarget)
+    DIVINE   (25.0f,    0,    3,      5,     1.40,           25, () -> Items.NETHER_STAR);
 
     /** Базовая дальность полёта вперёд, в тиках. */
     public static final int BASE_FLIGHT_TICKS = 14;
