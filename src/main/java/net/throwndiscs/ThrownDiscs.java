@@ -5,6 +5,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.throwndiscs.item.DiscItem;
+import net.throwndiscs.item.SpearItem;
 import net.throwndiscs.registry.ModEntities;
 import net.throwndiscs.registry.ModItems;
 
@@ -21,7 +22,7 @@ public class ThrownDiscs {
     private void addToCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             ModItems.ITEMS.getEntries().forEach(entry -> {
-                if (entry.get() instanceof DiscItem) event.accept(entry.get()); // призрачные диски не показываем
+                if (entry.get() instanceof DiscItem || entry.get() instanceof SpearItem) event.accept(entry.get()); // призрачные диски не показываем
             });
         }
     }
