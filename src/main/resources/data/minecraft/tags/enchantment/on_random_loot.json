@@ -1,4 +1,10 @@
 {
   "replace": false,
-  "values": [ "throwndiscs:soaring", "throwndiscs:seeking", "throwndiscs:splitting", "throwndiscs:lunge" ]
+  "values": [
+    "throwndiscs:soaring",
+    "throwndiscs:seeking",
+    "throwndiscs:splitting",
+    "throwndiscs:drill",
+    "throwndiscs:magnet"
+  ]
 }

@@ -1,4 +1,6 @@
 {
   "replace": false,
-  "values": [ "#throwndiscs:discs", "#throwndiscs:spears" ]
+  "values": [
+    "#throwndiscs:discs"
+  ]
 }

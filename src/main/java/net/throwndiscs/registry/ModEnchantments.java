@@ -15,7 +15,8 @@ public class ModEnchantments {
     public static final ResourceKey<Enchantment> SOARING = key("soaring");
     public static final ResourceKey<Enchantment> SEEKING = key("seeking");
     public static final ResourceKey<Enchantment> SPLITTING = key("splitting");
-    public static final ResourceKey<Enchantment> LUNGE = key("lunge");
+    public static final ResourceKey<Enchantment> DRILL = key("drill");
+    public static final ResourceKey<Enchantment> MAGNET = key("magnet");
 
     private static ResourceKey<Enchantment> key(String name) {
         return ResourceKey.create(Registries.ENCHANTMENT,

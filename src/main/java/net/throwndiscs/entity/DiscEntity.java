@@ -334,7 +334,7 @@ public class DiscEntity extends Projectile {
         split = true;
 
         for (int i = 0; i < splitLevel; i++) {
-            double angle = Math.toRadians((i % 2 == 0 ? 30 : -30) * (i / 2 + 1));
+            double angle = Math.toRadians((i % 2 == 0 ? 25 : -25) * (i / 2 + 1));
             Vec3 d = dir.normalize().yRot((float) angle).scale(speed);
 
             DiscEntity c = new DiscEntity(level(), ownerEntity, new ItemStack(ModItems.ghostFor(tier)), slot);

@@ -13,12 +13,6 @@
   "item.throwndiscs.diamond_disc_ghost": "Алмазный призрачный диск",
   "item.throwndiscs.netherite_disc_ghost": "Незеритовый призрачный диск",
   "enchantment.throwndiscs.splitting": "Раздвоение",
-  "item.throwndiscs.wooden_spear": "Деревянное копьё",
-  "item.throwndiscs.stone_spear": "Каменное копьё",
-  "item.throwndiscs.copper_spear": "Медное копьё",
-  "item.throwndiscs.iron_spear": "Железное копьё",
-  "item.throwndiscs.golden_spear": "Золотое копьё",
-  "item.throwndiscs.diamond_spear": "Алмазное копьё",
-  "item.throwndiscs.netherite_spear": "Незеритовое копьё",
-  "enchantment.throwndiscs.lunge": "Выпад"
+  "enchantment.throwndiscs.drill": "Бур",
+  "enchantment.throwndiscs.magnet": "Магнит"
 }

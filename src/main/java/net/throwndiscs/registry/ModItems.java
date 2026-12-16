@@ -6,8 +6,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.throwndiscs.ThrownDiscs;
 import net.throwndiscs.item.DiscItem;
 import net.throwndiscs.item.DiscTier;
-import net.throwndiscs.item.SpearItem;
-import net.throwndiscs.item.SpearTier;
 
 public class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ThrownDiscs.MODID);
@@ -23,20 +21,6 @@ public class ModItems {
     public static final DeferredItem<DiscItem> NETHERITE_DISC =
             ITEMS.register("netherite_disc", () -> new DiscItem(DiscTier.NETHERITE));
 
-    public static final DeferredItem<SpearItem> WOODEN_SPEAR =
-            ITEMS.register("wooden_spear", () -> new SpearItem(SpearTier.WOOD));
-    public static final DeferredItem<SpearItem> STONE_SPEAR =
-            ITEMS.register("stone_spear", () -> new SpearItem(SpearTier.STONE));
-    public static final DeferredItem<SpearItem> COPPER_SPEAR =
-            ITEMS.register("copper_spear", () -> new SpearItem(SpearTier.COPPER));
-    public static final DeferredItem<SpearItem> IRON_SPEAR =
-            ITEMS.register("iron_spear", () -> new SpearItem(SpearTier.IRON));
-    public static final DeferredItem<SpearItem> GOLDEN_SPEAR =
-            ITEMS.register("golden_spear", () -> new SpearItem(SpearTier.GOLD));
-    public static final DeferredItem<SpearItem> DIAMOND_SPEAR =
-            ITEMS.register("diamond_spear", () -> new SpearItem(SpearTier.DIAMOND));
-    public static final DeferredItem<SpearItem> NETHERITE_SPEAR =
-            ITEMS.register("netherite_spear", () -> new SpearItem(SpearTier.NETHERITE));
 
     // Призрачные диски: только визуал для копий от "Раздвоения". Предметами в игре не используются,
     // в творческой вкладке их нет, дисками (броском/возвратом) они не являются.

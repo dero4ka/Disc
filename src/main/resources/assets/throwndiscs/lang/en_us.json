@@ -13,12 +13,6 @@
   "item.throwndiscs.diamond_disc_ghost": "Diamond Ghost Disc",
   "item.throwndiscs.netherite_disc_ghost": "Netherite Ghost Disc",
   "enchantment.throwndiscs.splitting": "Splitting",
-  "item.throwndiscs.wooden_spear": "Wooden Spear",
-  "item.throwndiscs.stone_spear": "Stone Spear",
-  "item.throwndiscs.copper_spear": "Copper Spear",
-  "item.throwndiscs.iron_spear": "Iron Spear",
-  "item.throwndiscs.golden_spear": "Golden Spear",
-  "item.throwndiscs.diamond_spear": "Diamond Spear",
-  "item.throwndiscs.netherite_spear": "Netherite Spear",
-  "enchantment.throwndiscs.lunge": "Lunge"
+  "enchantment.throwndiscs.drill": "Drill",
+  "enchantment.throwndiscs.magnet": "Magnet"
 }
