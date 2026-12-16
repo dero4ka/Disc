@@ -11,6 +11,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.throwndiscs.item.SpearCombat;
 import net.throwndiscs.item.SpearItem;
+import net.throwndiscs.item.SpearSounds;
 
 @EventBusSubscriber(modid = ThrownDiscs.MODID)
 public class SpearEvents {
@@ -33,6 +34,7 @@ public class SpearEvents {
                 event.setCanceled(true);
                 return;
             }
+            SpearSounds.jab(sp.level(), sp, spear.getTier());
             float strength = sp.getAttackStrengthScale(0.5F);
             SpearCombat.lunge(sp, stack);
             SpearCombat.jabHits(sp, stack, target, strength); // пробивает остальных на линии

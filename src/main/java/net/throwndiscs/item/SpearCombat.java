@@ -65,6 +65,7 @@ public class SpearCombat {
         ItemStack stack = player.getMainHandItem();
         if (!(stack.getItem() instanceof SpearItem spear)) return;
         if (!markJab(player, spear.getTier())) return;
+        SpearSounds.jab(player.level(), player, spear.getTier());
         lunge(player, stack);
         jabHits(player, stack, null, 1.0F);
     }
@@ -89,8 +90,7 @@ public class SpearCombat {
                 knock(player, stack, e, 0.4);
                 EnchantmentHelper.doPostAttackEffects(level, e, source);
                 stack.hurtAndBreak(1, player, slotOf(player));
-                level.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.PLAYER_ATTACK_STRONG,
-                        SoundSource.PLAYERS, 0.8F, 1.1F);
+                if (stack.getItem() instanceof SpearItem sp) SpearSounds.hit(level, e, sp.getTier(), 0.1F);
             }
         }
     }
@@ -116,14 +116,14 @@ public class SpearCombat {
 
         stack.hurtAndBreak(1, player, slotOf(player));
         player.causeFoodExhaustion(4.0F * lvl);
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.0F, 1.2F);
+        SpearSounds.lunge(player.level(), player, lvl);
     }
 
     // ------------------------------------------------------------------ заряженная атака
 
     public static void startCharge(Player player) {
         CHARGE_LAST_HIT.put(player.getUUID(), new HashMap<>());
+        if (player.getMainHandItem().getItem() instanceof SpearItem sp) SpearSounds.chargeStart(player.level(), player, sp.getTier());
     }
 
     public static void endCharge(LivingEntity entity) {
@@ -180,8 +180,10 @@ public class SpearCombat {
                 EnchantmentHelper.doPostAttackEffects(level, e, source);
                 stack.hurtAndBreak(1, player, slotOf(player));
                 player.causeFoodExhaustion(0.1F);
+                float extra = (float) Math.min(rel / 40.0, 0.5);
+                SpearSounds.hit(level, e, tier, extra);
                 level.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK,
-                        SoundSource.PLAYERS, 1.0F, 0.9F + (float) Math.min(rel / 40.0, 0.5));
+                        SoundSource.PLAYERS, 0.8F, 0.9F + extra);
             }
         }
     }

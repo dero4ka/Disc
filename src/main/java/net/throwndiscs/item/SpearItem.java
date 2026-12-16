@@ -90,7 +90,7 @@ public class SpearItem extends Item {
 
     @Override
     public UseAnim getUseAnimation(ItemStack stack) {
-        return UseAnim.SPEAR;
+        return UseAnim.NONE; // SPEAR - анимация трезубца, с плоской моделью копья раздувает предмет перед камерой
     }
 
     @Override
