@@ -94,7 +94,7 @@ public class SpearItem extends Item {
     }
 
     @Override
-    public int getUseDuration(ItemStack stack) {
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
         return 72000;
     }
 
@@ -109,7 +109,7 @@ public class SpearItem extends Item {
     @Override
     public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int remainingUseDuration) {
         if (level.isClientSide || !(entity instanceof ServerPlayer player)) return;
-        int held = getUseDuration(stack) - remainingUseDuration;
+        int held = getUseDuration(stack, entity) - remainingUseDuration;
         SpearCombat.chargeTick(player, stack, tier, held);
     }
 
