@@ -18,5 +18,8 @@
   "enchantment.throwndiscs.grapple": "Крюк",
   "item.throwndiscs.divine_disc": "Божественный диск",
   "item.throwndiscs.divine_disc_ghost": "Божественный призрачный диск",
-  "item.throwndiscs.warden_mace": "Булава Вардена"
+  "item.throwndiscs.warden_mace": "Булава Вардена",
+  "item.throwndiscs.battle_axe": "Секира",
+  "tooltip.throwndiscs.battle_axe.use": "Зажать ПКМ: секира выдвигается вперёд",
+  "tooltip.throwndiscs.battle_axe.slam": "Приземление с высоты 3+ блоков с зажатой ПКМ: удар молний"
 }

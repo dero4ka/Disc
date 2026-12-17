@@ -39,12 +39,14 @@ public class ThrownDiscs {
                 if (entry.get() instanceof DiscItem) event.accept(entry.get()); // призрачные диски не показываем
             });
             event.accept(ModItems.WARDEN_MACE.get());
+            event.accept(ModItems.BATTLE_AXE.get());
             // Книги зачарований дисков: уровни I-V. Выше уровня из стола их можно сращивать на наковальне до V.
             addBooks(event, lookup, ModEnchantments.SOARING, MAX_ENCHANT_LEVEL);
             addBooks(event, lookup, ModEnchantments.SEEKING, MAX_ENCHANT_LEVEL);
             addBooks(event, lookup, ModEnchantments.SPLITTING, MAX_ENCHANT_LEVEL);
             addBooks(event, lookup, ModEnchantments.GRAPPLE, 1);
         } else {
+            event.accept(ModItems.BATTLE_AXE.get());
             addBooks(event, lookup, ModEnchantments.DRILL, 3);
             addBooks(event, lookup, ModEnchantments.MAGNET, 3);
         }

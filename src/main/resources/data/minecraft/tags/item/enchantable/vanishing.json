@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "#throwndiscs:discs",
-    "throwndiscs:warden_mace"
+    "throwndiscs:warden_mace",
+    "throwndiscs:battle_axe"
   ]
 }

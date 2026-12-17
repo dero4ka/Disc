@@ -4,6 +4,7 @@ import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.throwndiscs.ThrownDiscs;
+import net.throwndiscs.item.BattleAxeItem;
 import net.throwndiscs.item.DiscItem;
 import net.throwndiscs.item.DiscTier;
 import net.throwndiscs.item.WardenMaceItem;
@@ -25,6 +26,10 @@ public class ModItems {
             ITEMS.register("divine_disc", () -> new DiscItem(DiscTier.DIVINE));
     public static final DeferredItem<WardenMaceItem> WARDEN_MACE =
             ITEMS.register("warden_mace", WardenMaceItem::new);
+
+    // Секира: топор уровня незерита со спецэффектами (BattleAxeItem), 3D-модель в models/item/battle_axe.json
+    public static final DeferredItem<BattleAxeItem> BATTLE_AXE =
+            ITEMS.register("battle_axe", BattleAxeItem::new);
 
 
     // Призрачные диски: только визуал для копий от "Раздвоения". Предметами в игре не используются,
