@@ -45,6 +45,7 @@ public class ThrownDiscs {
             addBooks(event, lookup, ModEnchantments.SEEKING, MAX_ENCHANT_LEVEL);
             addBooks(event, lookup, ModEnchantments.SPLITTING, MAX_ENCHANT_LEVEL);
             addBooks(event, lookup, ModEnchantments.GRAPPLE, 1);
+            addBooks(event, lookup, ModEnchantments.ENDLESS_SUFFERING, 1);
         } else {
             event.accept(ModItems.BATTLE_AXE.get());
             addBooks(event, lookup, ModEnchantments.DRILL, 3);

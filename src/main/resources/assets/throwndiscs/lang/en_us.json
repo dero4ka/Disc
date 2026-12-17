@@ -20,6 +20,7 @@
   "item.throwndiscs.divine_disc_ghost": "Divine Ghost Disc",
   "item.throwndiscs.warden_mace": "Warden Mace",
   "item.throwndiscs.battle_axe": "Battle Axe",
-  "tooltip.throwndiscs.battle_axe.use": "Hold Use: thrust the axe forward",
-  "tooltip.throwndiscs.battle_axe.slam": "Land hard (3+ blocks) while holding: lightning slam"
+  "tooltip.throwndiscs.battle_axe.use": "Hold Use: fly where you look",
+  "tooltip.throwndiscs.battle_axe.slam": "Land hard (3+ blocks) while holding: lightning slam",
+  "enchantment.throwndiscs.endless_suffering": "Endless Suffering"
 }

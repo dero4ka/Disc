@@ -121,6 +121,11 @@ public class DiscEntity extends Projectile {
         this.getEntityData().set(DATA_ITEM, stack.copyWithCount(1));
     }
 
+    /** Настоящий диск, по которому считаются чары (у призрачной копии - диск-родитель). */
+    public ItemStack getWeapon() {
+        return weapon != null ? weapon : getItem();
+    }
+
     /** Один раз на сервере: считываем тир и зачарования. */
     private void initialise() {
         initialised = true;

@@ -29,15 +29,16 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Секира: топор уровня незерита со спецэффектами.
  *  - урон в ближнем бою 30 (1 базовый + 4 тир + 25 предмет);
- *  - ПКМ (зажать): секира плавно выдвигается вперёд (анимация - ClientEvents.onRenderHand);
+ *  - ПКМ (зажать): полёт по направлению взгляда, секира плавно выдвигается вперёд (анимация - ClientEvents.onRenderHand);
  *  - приземление с высоты 3+ блоков при зажатой ПКМ: удар молний по площади (см. slam, вызывается из BattleAxeEvents);
  *  - удар в падении (ЛКМ, как у булавы): дополнительный урон и вторая молния;
  *  - обычный сильный удар: молния в цель и дуга на ближайших существ;
- *  - в руке трещат электрические искры, предмет всегда переливается.
+ *  - в руке трещат электрические искры.
  */
 public class BattleAxeItem extends AxeItem {
     public static final float BOLT_DAMAGE = 6.0F;
@@ -49,17 +50,13 @@ public class BattleAxeItem extends AxeItem {
     public static final float SLAM_BASE_DAMAGE = 30.0F;
     public static final double SLAM_RADIUS = 5.0;
     public static final int SLAM_COOLDOWN = 60;         // 3 секунды
+    public static final double FLY_SPEED = 0.9;         // блоков за тик (около 18 блоков в секунду)
 
     public BattleAxeItem() {
         super(Tiers.NETHERITE, new Item.Properties()
                 .attributes(AxeItem.createAttributes(Tiers.NETHERITE, 25.0F, -3.1F)) // итого 30 урона
                 .fireResistant()
                 .rarity(Rarity.EPIC));
-    }
-
-    @Override
-    public boolean isFoil(ItemStack stack) {
-        return true;
     }
 
     // ---------------------------------------------------------------- ПКМ: стойка "секира вперёд"
@@ -85,6 +82,17 @@ public class BattleAxeItem extends AxeItem {
     @Override
     public int getUseDuration(ItemStack stack, LivingEntity entity) {
         return 72000;
+    }
+
+    /** Пока ПКМ зажата, игрок летит туда, куда смотрит. Вызывается и на клиенте (движение), и на сервере. */
+    @Override
+    public void onUseTick(Level level, LivingEntity living, ItemStack stack, int remainingUseDuration) {
+        if (!(living instanceof Player player) || player.isPassenger()) return;
+        Vec3 look = player.getLookAngle();
+        // плавный разгон и поворот вслед за взглядом
+        player.setDeltaMovement(player.getDeltaMovement().lerp(look.scale(FLY_SPEED), 0.35));
+        // набор высоты и горизонтальный полёт не копят падение, пикирование вниз копит (для удара молний)
+        if (look.y > -0.1) player.resetFallDistance();
     }
 
     @Override
