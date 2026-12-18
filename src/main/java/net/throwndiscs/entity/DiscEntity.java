@@ -351,11 +351,11 @@ public class DiscEntity extends Projectile {
             net.throwndiscs.EchoRingEvents.applyEchoRing(serverLevel, playerTarget, getOwner());
         }
         if (tier == DiscTier.DIVINE && !clone) strikeLightning(serverLevel, target);
-        if (tier == DiscTier.WARDEN) wardenHit(serverLevel, target);
+        if (tier == DiscTier.WARDEN) wardenHit(serverLevel, target, weapon);
     }
 
-    /** Диск вардена: слепота цели на 5 секунд, звуковая волна и серия ударов как у булавы (WardenCombo). */
-    private void wardenHit(ServerLevel serverLevel, Entity target) {
+    /** Резонатор Бездны (диск вардена): слепота цели на 5 секунд, звуковая волна и серия ударов как у булавы (WardenCombo). */
+    private void wardenHit(ServerLevel serverLevel, Entity target, ItemStack weapon) {
         if (target instanceof LivingEntity living) {
             living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 100, 0));
         }
@@ -365,7 +365,7 @@ public class DiscEntity extends Projectile {
             serverLevel.playSound(null, target.getX(), target.getY(), target.getZ(),
                     SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 0.5F, 1.4F);
             // серия ударов "как булавой": всего WardenCombo.TOTAL_HITS (первый - сам диск)
-            net.throwndiscs.WardenCombo.start(serverLevel, target, getOwner(), tier.damage());
+            net.throwndiscs.WardenCombo.start(serverLevel, target, getOwner(), weapon);
         }
     }
 

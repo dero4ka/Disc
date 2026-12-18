@@ -27,8 +27,8 @@
   "tooltip.throwndiscs.disc.damage": "Throw damage: %s, range: %s (+%s per bounce)",
   "tooltip.throwndiscs.disc.bounces": "Bounces: %s, pierces mobs: %s",
   "tooltip.throwndiscs.disc.use": "Throw: Use, from main hand or offhand",
-  "item.throwndiscs.warden_disc": "Warden Throwing Disc",
-  "item.throwndiscs.warden_disc_ghost": "Warden Ghost Disc",
-  "tooltip.throwndiscs.disc.warden": "Hit: blinds for 5 s, then strikes 4 times like a mace",
+  "item.throwndiscs.warden_disc": "Abyss Throwing Resonator",
+  "item.throwndiscs.warden_disc_ghost": "Abyss Ghost Resonator",
+  "tooltip.throwndiscs.disc.warden": "Hit: blinds for 5 s, then strikes 4 times with mace power (18, 15, 18.75, 22.5)",
   "item.throwndiscs.bloody_sword": "Bloody Sword"
 }

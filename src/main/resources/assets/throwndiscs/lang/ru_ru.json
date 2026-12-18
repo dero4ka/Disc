@@ -27,8 +27,8 @@
   "tooltip.throwndiscs.disc.damage": "Урон броском: %s, дальность: %s (+%s за отскок)",
   "tooltip.throwndiscs.disc.bounces": "Отскоков: %s, пробивает мобов: %s",
   "tooltip.throwndiscs.disc.use": "Бросок: ПКМ, из основной или второй руки",
-  "item.throwndiscs.warden_disc": "Метательный диск вардена",
-  "item.throwndiscs.warden_disc_ghost": "Призрачный диск вардена",
-  "tooltip.throwndiscs.disc.warden": "Попадание: слепота на 5 с и серия из 4 ударов, как у булавы",
+  "item.throwndiscs.warden_disc": "Метательный Резонатор Бездны",
+  "item.throwndiscs.warden_disc_ghost": "Призрачный Резонатор Бездны",
+  "tooltip.throwndiscs.disc.warden": "Попадание: слепота на 5 с и серия из 4 ударов силой булавы (18, 15, 18.75, 22.5)",
   "item.throwndiscs.bloody_sword": "Кровавый меч"
 }
