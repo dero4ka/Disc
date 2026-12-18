@@ -1,5 +1,9 @@
 package net.throwndiscs.item;
 
+import java.util.List;
+import java.util.Locale;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -10,9 +14,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.throwndiscs.entity.DiscEntity;
+import net.throwndiscs.registry.ModEnchantments;
 
 public class DiscItem extends Item {
     private final DiscTier tier;
@@ -28,6 +34,7 @@ public class DiscItem extends Item {
                 ? new Item.Properties().stacksTo(1)
                 : new Item.Properties().durability(tier.durability());
         if (tier == DiscTier.NETHERITE) p = p.fireResistant();
+        if (tier == DiscTier.WARDEN) p = p.fireResistant().rarity(Rarity.RARE);
         if (tier == DiscTier.DIVINE) p = p.fireResistant().rarity(Rarity.EPIC);
         return p;
     }
@@ -44,6 +51,33 @@ public class DiscItem extends Item {
     @Override
     public boolean isValidRepairItem(ItemStack stack, ItemStack repair) {
         return repair.is(tier.repairItem());
+    }
+
+    private static String fmt(float v) {
+        return v == Math.floor(v) ? String.valueOf((int) v) : String.format(Locale.ROOT, "%.1f", v);
+    }
+
+    /** Характеристики диска (с учётом Парения и Рикошета на этом диске). */
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        int soaring = 0;
+        int ricochet = 0;
+        Level level = context.level();
+        if (level != null) {
+            soaring = ModEnchantments.level(level, stack, ModEnchantments.SOARING);
+            ricochet = ModEnchantments.level(level, stack, ModEnchantments.RICOCHET);
+        }
+        int flight = DiscTier.BASE_FLIGHT_TICKS + (int) Math.round(DiscTier.BASE_FLIGHT_TICKS * 0.25 * soaring);
+        long range = Math.round(tier.speed() * flight);
+        long perBounce = Math.round(tier.speed() * DiscEntity.BOUNCE_EXTRA_TICKS);
+        tooltip.add(Component.translatable("tooltip.throwndiscs.disc.damage", fmt(tier.damage()), range, perBounce)
+                .withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.throwndiscs.disc.bounces", tier.bounces() + ricochet, tier.pierce())
+                .withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.throwndiscs.disc.use").withStyle(ChatFormatting.GRAY));
+        if (tier == DiscTier.WARDEN) {
+            tooltip.add(Component.translatable("tooltip.throwndiscs.disc.warden").withStyle(ChatFormatting.DARK_AQUA));
+        }
     }
 
     @Override

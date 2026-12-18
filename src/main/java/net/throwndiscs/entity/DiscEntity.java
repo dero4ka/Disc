@@ -13,6 +13,8 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.server.level.ServerPlayer;
@@ -47,7 +49,7 @@ public class DiscEntity extends Projectile {
     private static final EntityDataAccessor<ItemStack> DATA_ITEM =
             SynchedEntityData.defineId(DiscEntity.class, EntityDataSerializers.ITEM_STACK);
 
-    private static final int BOUNCE_EXTRA_TICKS = 8;
+    public static final int BOUNCE_EXTRA_TICKS = 8;
     private static final double BOUNCE_SPEEDUP = 1.12;
     private static final double MAX_SPEED = 2.5;
     private static final int MAX_LIFETIME = 400;
@@ -64,6 +66,7 @@ public class DiscEntity extends Projectile {
     private int soaring = 0;
     private int seeking = 0;
     private int splitLevel = 0;
+    private int ricochet = 0;       // зачарование Рикошет: +1 отскок за уровень
     private boolean split = false;      // этот бросок уже раздваивался
     private boolean grappleEnabled = false; // на диске есть зачарование Крюк
     private boolean pulling = false;        // Крюк активирован: владелец притягивается к диску
@@ -134,6 +137,7 @@ public class DiscEntity extends Projectile {
         soaring = ModEnchantments.level(level(), stack, ModEnchantments.SOARING);
         seeking = ModEnchantments.level(level(), stack, ModEnchantments.SEEKING);
         splitLevel = ModEnchantments.level(level(), stack, ModEnchantments.SPLITTING);
+        ricochet = ModEnchantments.level(level(), stack, ModEnchantments.RICOCHET);
         grappleEnabled = ModEnchantments.level(level(), stack, ModEnchantments.GRAPPLE) > 0;
         weapon = stack;
         if (speed <= 0) speed = tier.speed();
@@ -238,7 +242,7 @@ public class DiscEntity extends Projectile {
 
         bounces++;
         hitIds.clear(); // после отскока мобов можно задеть снова
-        if (bounces > tier.bounces()) {
+        if (bounces > tier.bounces() + ricochet) {
             startReturn();
             return;
         }
@@ -343,7 +347,26 @@ public class DiscEntity extends Projectile {
             level().playSound(null, target.getX(), target.getY(), target.getZ(),
                     SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.8F, 1.0F);
         }
+        if (target instanceof Player playerTarget) {
+            net.throwndiscs.EchoRingEvents.applyEchoRing(serverLevel, playerTarget, getOwner());
+        }
         if (tier == DiscTier.DIVINE && !clone) strikeLightning(serverLevel, target);
+        if (tier == DiscTier.WARDEN) wardenHit(serverLevel, target);
+    }
+
+    /** Диск вардена: слепота цели на 5 секунд, звуковая волна и серия ударов как у булавы (WardenCombo). */
+    private void wardenHit(ServerLevel serverLevel, Entity target) {
+        if (target instanceof LivingEntity living) {
+            living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 100, 0));
+        }
+        serverLevel.sendParticles(ParticleTypes.SONIC_BOOM, target.getX(), target.getY() + target.getBbHeight() * 0.5,
+                target.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+        if (!clone) {
+            serverLevel.playSound(null, target.getX(), target.getY(), target.getZ(),
+                    SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 0.5F, 1.4F);
+            // серия ударов "как булавой": всего WardenCombo.TOTAL_HITS (первый - сам диск)
+            net.throwndiscs.WardenCombo.start(serverLevel, target, getOwner(), tier.damage());
+        }
     }
 
     /** Божественный диск: две молнии в точку попадания (молнии не бьют по призрачным копиям). */
@@ -395,6 +418,7 @@ public class DiscEntity extends Projectile {
             c.split = true;
             c.speed = speed;
             c.bounces = bounces;
+            c.ricochet = ricochet;
             c.pierced = pierced;
             c.outTicks = outTicks;
             c.maxOutTicks = outTicks + 12;

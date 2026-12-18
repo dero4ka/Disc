@@ -9,14 +9,17 @@ import net.minecraft.world.item.Items;
  * (по описаниям сообществa), меняй их здесь.
  */
 public enum DiscTier {
+    // отскоки растут с качеством диска: 1/2/3/4/5/6/7.
     //          урон  прочн. отскоки пробитие скорость(бл/тик) зачар. ремонт
     COPPER   ( 6.0f,  180,    1,      2,     1.10,            8, () -> Items.COPPER_INGOT),
     IRON     ( 7.0f,  250,    2,      3,     1.10,           14, () -> Items.IRON_INGOT),
-    GOLD     ( 6.0f,   60,    4,      3,     1.50,           22, () -> Items.GOLD_INGOT),
-    DIAMOND  (10.0f,  900,    2,      4,     1.20,           10, () -> Items.DIAMOND),
-    NETHERITE(12.0f, 1200,    3,      5,     1.30,           15, () -> Items.NETHERITE_INGOT),
+    GOLD     ( 6.0f,   60,    3,      3,     1.50,           22, () -> Items.GOLD_INGOT),
+    DIAMOND  (10.0f,  900,    4,      4,     1.20,           10, () -> Items.DIAMOND),
+    NETHERITE(12.0f, 1200,    5,      5,     1.30,           15, () -> Items.NETHERITE_INGOT),
+    // Диск вардена: слепота цели при попадании (см. DiscEntity.wardenHit)
+    WARDEN   (18.0f, 1800,    6,      5,     1.35,           18, () -> Items.ECHO_SHARD),
     // Божественный диск: прочность 0 = бесконечная (см. DiscItem), 25 урона и две молнии в цель при каждом попадании (см. DiscEntity.hurtTarget)
-    DIVINE   (25.0f,    0,    3,      5,     1.40,           25, () -> Items.NETHER_STAR);
+    DIVINE   (25.0f,    0,    7,      5,     1.40,           25, () -> Items.NETHER_STAR);
 
     /** Базовая дальность полёта вперёд, в тиках. */
     public static final int BASE_FLIGHT_TICKS = 14;

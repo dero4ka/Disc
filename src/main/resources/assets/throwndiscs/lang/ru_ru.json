@@ -22,5 +22,13 @@
   "item.throwndiscs.battle_axe": "Секира",
   "tooltip.throwndiscs.battle_axe.use": "Зажать ПКМ: полёт по направлению взгляда",
   "tooltip.throwndiscs.battle_axe.slam": "Приземление с высоты 3+ блоков с зажатой ПКМ: удар молний",
-  "enchantment.throwndiscs.endless_suffering": "Бесконечные страдания"
+  "enchantment.throwndiscs.endless_suffering": "Бесконечные страдания",
+  "enchantment.throwndiscs.ricochet": "Рикошет",
+  "tooltip.throwndiscs.disc.damage": "Урон броском: %s, дальность: %s (+%s за отскок)",
+  "tooltip.throwndiscs.disc.bounces": "Отскоков: %s, пробивает мобов: %s",
+  "tooltip.throwndiscs.disc.use": "Бросок: ПКМ, из основной или второй руки",
+  "item.throwndiscs.warden_disc": "Метательный диск вардена",
+  "item.throwndiscs.warden_disc_ghost": "Призрачный диск вардена",
+  "tooltip.throwndiscs.disc.warden": "Попадание: слепота на 5 с и серия из 4 ударов, как у булавы",
+  "item.throwndiscs.bloody_sword": "Кровавый меч"
 }

@@ -22,5 +22,13 @@
   "item.throwndiscs.battle_axe": "Battle Axe",
   "tooltip.throwndiscs.battle_axe.use": "Hold Use: fly where you look",
   "tooltip.throwndiscs.battle_axe.slam": "Land hard (3+ blocks) while holding: lightning slam",
-  "enchantment.throwndiscs.endless_suffering": "Endless Suffering"
+  "enchantment.throwndiscs.endless_suffering": "Endless Suffering",
+  "enchantment.throwndiscs.ricochet": "Ricochet",
+  "tooltip.throwndiscs.disc.damage": "Throw damage: %s, range: %s (+%s per bounce)",
+  "tooltip.throwndiscs.disc.bounces": "Bounces: %s, pierces mobs: %s",
+  "tooltip.throwndiscs.disc.use": "Throw: Use, from main hand or offhand",
+  "item.throwndiscs.warden_disc": "Warden Throwing Disc",
+  "item.throwndiscs.warden_disc_ghost": "Warden Ghost Disc",
+  "tooltip.throwndiscs.disc.warden": "Hit: blinds for 5 s, then strikes 4 times like a mace",
+  "item.throwndiscs.bloody_sword": "Bloody Sword"
 }

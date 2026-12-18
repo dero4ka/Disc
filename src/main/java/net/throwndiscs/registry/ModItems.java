@@ -5,6 +5,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.throwndiscs.ThrownDiscs;
 import net.throwndiscs.item.BattleAxeItem;
+import net.throwndiscs.item.BloodySwordItem;
 import net.throwndiscs.item.DiscItem;
 import net.throwndiscs.item.DiscTier;
 import net.throwndiscs.item.WardenMaceItem;
@@ -22,6 +23,8 @@ public class ModItems {
             ITEMS.register("diamond_disc", () -> new DiscItem(DiscTier.DIAMOND));
     public static final DeferredItem<DiscItem> NETHERITE_DISC =
             ITEMS.register("netherite_disc", () -> new DiscItem(DiscTier.NETHERITE));
+    public static final DeferredItem<DiscItem> WARDEN_DISC =
+            ITEMS.register("warden_disc", () -> new DiscItem(DiscTier.WARDEN));
     public static final DeferredItem<DiscItem> DIVINE_DISC =
             ITEMS.register("divine_disc", () -> new DiscItem(DiscTier.DIVINE));
     public static final DeferredItem<WardenMaceItem> WARDEN_MACE =
@@ -30,6 +33,8 @@ public class ModItems {
     // Секира: топор уровня незерита со спецэффектами (BattleAxeItem), 3D-модель в models/item/battle_axe.json
     public static final DeferredItem<BattleAxeItem> BATTLE_AXE =
             ITEMS.register("battle_axe", BattleAxeItem::new);
+    public static final DeferredItem<BloodySwordItem> BLOODY_SWORD =
+            ITEMS.register("bloody_sword", BloodySwordItem::new);
 
 
     // Призрачные диски: только визуал для копий от "Раздвоения". Предметами в игре не используются,
@@ -42,6 +47,7 @@ public class ModItems {
     public static final DeferredItem<Item> GOLD_GHOST = ghost("gold_disc_ghost");
     public static final DeferredItem<Item> DIAMOND_GHOST = ghost("diamond_disc_ghost");
     public static final DeferredItem<Item> NETHERITE_GHOST = ghost("netherite_disc_ghost");
+    public static final DeferredItem<Item> WARDEN_GHOST = ghost("warden_disc_ghost");
     public static final DeferredItem<Item> DIVINE_GHOST = ghost("divine_disc_ghost");
 
     public static Item ghostFor(DiscTier tier) {
@@ -51,6 +57,7 @@ public class ModItems {
             case GOLD -> GOLD_GHOST.get();
             case DIAMOND -> DIAMOND_GHOST.get();
             case NETHERITE -> NETHERITE_GHOST.get();
+            case WARDEN -> WARDEN_GHOST.get();
             case DIVINE -> DIVINE_GHOST.get();
         };
     }
