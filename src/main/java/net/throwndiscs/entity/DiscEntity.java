@@ -347,8 +347,9 @@ public class DiscEntity extends Projectile {
             level().playSound(null, target.getX(), target.getY(), target.getZ(),
                     SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.8F, 1.0F);
         }
-        if (target instanceof Player playerTarget) {
-            net.throwndiscs.EchoRingEvents.applyEchoRing(serverLevel, playerTarget, getOwner());
+        // кольцо эха - только у Резонатора Бездны (диск вардена), у остальных дисков его нет
+        if (tier == DiscTier.WARDEN && !clone && target instanceof LivingEntity livingTarget) {
+            net.throwndiscs.EchoRingEvents.applyEchoRing(serverLevel, livingTarget, getOwner());
         }
         if (tier == DiscTier.DIVINE && !clone) strikeLightning(serverLevel, target);
         if (tier == DiscTier.WARDEN) wardenHit(serverLevel, target, weapon);

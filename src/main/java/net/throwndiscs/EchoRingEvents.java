@@ -10,13 +10,13 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * Кольцо эха Резонатора: после попадания диска по игроку на нём появляется
+ * Кольцо эха Резонатора Бездны (только диск вардена, см. DiscEntity.hurtTarget): после попадания диска по игроку или мобу на нём появляется
  * визуальное кольцо частиц, которое через задержку наносит ещё 5 HP (2.5 сердца).
  */
 @EventBusSubscriber(modid = ThrownDiscs.MODID)
@@ -36,7 +36,7 @@ public class EchoRingEvents {
         }
     }
 
-    public static void applyEchoRing(ServerLevel level, Player target, Entity owner) {
+    public static void applyEchoRing(ServerLevel level, LivingEntity target, Entity owner) {
         UUID ownerId = owner != null ? owner.getUUID() : null;
         ACTIVE_RINGS.put(target.getUUID(), new EchoEntry(ownerId, ECHO_DELAY_TICKS));
         level.playSound(null, target.getX(), target.getY(), target.getZ(),
@@ -53,7 +53,7 @@ public class EchoRingEvents {
             UUID targetId = entry.getKey();
             EchoEntry ring = entry.getValue();
 
-            Player target = findPlayer(event, targetId);
+            LivingEntity target = findEntity(event, targetId);
             if (target == null || !target.isAlive() || !(target.level() instanceof ServerLevel level)) {
                 it.remove();
                 continue;
@@ -66,6 +66,7 @@ public class EchoRingEvents {
                 DamageSource source = owner != null
                         ? level.damageSources().indirectMagic(target, owner)
                         : level.damageSources().magic();
+                target.invulnerableTime = 0; // эхо должно проходить сквозь неуязвимость после удара диска
                 target.hurt(source, ECHO_DAMAGE);
                 level.sendParticles(ParticleTypes.SONIC_BOOM,
                         target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
@@ -77,15 +78,14 @@ public class EchoRingEvents {
         }
     }
 
-    private static Player findPlayer(ServerTickEvent.Post event, UUID uuid) {
+    private static LivingEntity findEntity(ServerTickEvent.Post event, UUID uuid) {
         for (ServerLevel level : event.getServer().getAllLevels()) {
-            Player p = level.getPlayerByUUID(uuid);
-            if (p != null) return p;
+            if (level.getEntity(uuid) instanceof LivingEntity e) return e;
         }
         return null;
     }
 
-    private static void spawnRingParticles(ServerLevel level, Player target) {
+    private static void spawnRingParticles(ServerLevel level, LivingEntity target) {
         double radius = 1.15;
         int points = 16;
         double y = target.getY() + target.getBbHeight() * 0.55;
