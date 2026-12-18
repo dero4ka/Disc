@@ -5,6 +5,9 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -19,11 +22,18 @@ import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.tags.BlockTags;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
+import java.util.Comparator;
+import java.util.List;
+
 public class BloodySwordItem extends SwordItem {
+    private static final float DRAIN_AMOUNT = 6.0f;
+    private static final double DRAIN_RADIUS = 5.0;
+    private static final int DRAIN_COOLDOWN_TICKS = 40;
+
     private static final Tier BLOOD_TIER = new Tier() {
         @Override
         public int getUses() {
@@ -37,12 +47,8 @@ public class BloodySwordItem extends SwordItem {
 
         @Override
         public float getAttackDamageBonus() {
-            return 5.0f;
-        }
-
-        @Override
-        public net.minecraft.world.level.block.state.BlockState getCorrectBlockForDrops(net.minecraft.world.level.block.state.BlockState state) {
-            return Tiers.NETHERITE.getCorrectBlockForDrops(state);
+            // В Minecraft базовый урон игрока равен 1.0, поэтому bonus 13.0f дает ровно 14.0f урона ударом.
+            return 13.0f;
         }
 
         @Override
@@ -68,7 +74,61 @@ public class BloodySwordItem extends SwordItem {
         super(BLOOD_TIER, new Item.Properties()
                 .rarity(Rarity.EPIC)
                 .fireResistant()
-                .attributes(SwordItem.createAttributes(BLOOD_TIER, 4, -2.2f)));
+                .attributes(SwordItem.createAttributes(BLOOD_TIER, 0, -2.2f)));
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
+        ItemStack stack = player.getItemInHand(usedHand);
+        if (level.isClientSide) {
+            return InteractionResultHolder.success(stack);
+        }
+
+        AABB area = player.getBoundingBox().inflate(DRAIN_RADIUS);
+        List<LivingEntity> candidates = level.getEntitiesOfClass(
+                LivingEntity.class,
+                area,
+                entity -> entity.isAlive() && entity != player && !entity.isAlliedTo(player)
+        );
+
+        if (candidates.isEmpty()) {
+            return InteractionResultHolder.fail(stack);
+        }
+
+        LivingEntity target = candidates.stream()
+                .min(Comparator.comparingDouble(player::distanceToSqr))
+                .orElse(null);
+
+        if (target == null) {
+            return InteractionResultHolder.fail(stack);
+        }
+
+        float healthBefore = target.getHealth();
+        boolean damaged = target.hurt(level.damageSources().playerAttack(player), DRAIN_AMOUNT);
+        if (!damaged) {
+            return InteractionResultHolder.fail(stack);
+        }
+
+        float drained = Math.max(0.0f, healthBefore - target.getHealth());
+        if (drained > 0.0f && player.getHealth() < player.getMaxHealth()) {
+            player.heal(drained);
+        }
+
+        if (level instanceof ServerLevel serverLevel) {
+            Vec3 targetPos = target.position().add(0, target.getBbHeight() * 0.6, 0);
+            Vec3 playerPos = player.position().add(0, player.getBbHeight() * 0.6, 0);
+            serverLevel.sendParticles(BLOOD_DUST, targetPos.x, targetPos.y, targetPos.z, 22, 0.35, 0.4, 0.35, 0.08);
+            serverLevel.sendParticles(BLOOD_DUST, playerPos.x, playerPos.y, playerPos.z, 14, 0.3, 0.35, 0.3, 0.05);
+            serverLevel.sendParticles(ParticleTypes.DRIPPING_DRIPSTONE_LAVA, targetPos.x, targetPos.y, targetPos.z, 8, 0.25, 0.3, 0.25, 0.02);
+        }
+
+        level.playSound(null, player.blockPosition(), SoundEvents.WITCH_DRINK, SoundSource.PLAYERS, 0.9f, 0.75f);
+        level.playSound(null, target.blockPosition(), SoundEvents.PLAYER_HURT, SoundSource.PLAYERS, 0.9f, 0.85f);
+
+        stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(usedHand));
+        player.getCooldowns().addCooldown(this, DRAIN_COOLDOWN_TICKS);
+
+        return InteractionResultHolder.sidedSuccess(stack, false);
     }
 
     @Override
