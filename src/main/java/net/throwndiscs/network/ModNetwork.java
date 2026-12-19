@@ -7,6 +7,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.throwndiscs.GrappleEvents;
 import net.throwndiscs.ThrownDiscs;
+import net.throwndiscs.dome.ClientDomeState;
 
 @EventBusSubscriber(modid = ThrownDiscs.MODID, bus = EventBusSubscriber.Bus.MOD)
 public class ModNetwork {
@@ -19,5 +20,9 @@ public class ModNetwork {
                         GrappleEvents.activate(player);
                     }
                 }));
+        // Попадание в купол: клиенты рядом запускают волну по сфере (ClientDomeState не использует клиентских классов)
+        registrar.playToClient(DomeHitPayload.TYPE, DomeHitPayload.STREAM_CODEC, (payload, context) ->
+                context.enqueueWork(() -> ClientDomeState.addHit(payload.entityId(),
+                        payload.dx(), payload.dy(), payload.dz(), context.player().level().getGameTime())));
     }
 }

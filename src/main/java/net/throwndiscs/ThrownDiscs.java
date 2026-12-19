@@ -11,6 +11,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.throwndiscs.item.DiscItem;
+import net.throwndiscs.registry.ModEffects;
 import net.throwndiscs.registry.ModEnchantments;
 import net.throwndiscs.registry.ModEntities;
 import net.throwndiscs.registry.ModItems;
@@ -25,6 +26,7 @@ public class ThrownDiscs {
     public ThrownDiscs(IEventBus modBus) {
         ModItems.ITEMS.register(modBus);
         ModEntities.ENTITIES.register(modBus);
+        ModEffects.EFFECTS.register(modBus);
         modBus.addListener(this::addToCreativeTabs);
     }
 
@@ -41,6 +43,7 @@ public class ThrownDiscs {
             event.accept(ModItems.WARDEN_MACE.get());
             event.accept(ModItems.BATTLE_AXE.get());
             event.accept(ModItems.BLOODY_SWORD.get());
+            event.accept(ModItems.DOME_REMOTE.get());
             // Книги зачарований дисков: уровни I-V. Выше уровня из стола их можно сращивать на наковальне до V.
             addBooks(event, lookup, ModEnchantments.SOARING, MAX_ENCHANT_LEVEL);
             addBooks(event, lookup, ModEnchantments.SEEKING, MAX_ENCHANT_LEVEL);

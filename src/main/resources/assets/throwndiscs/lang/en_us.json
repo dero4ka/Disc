@@ -30,5 +30,11 @@
   "item.throwndiscs.warden_disc": "Abyss Throwing Resonator",
   "item.throwndiscs.warden_disc_ghost": "Abyss Ghost Resonator",
   "tooltip.throwndiscs.disc.warden": "Hit: blinds for 5 s, then strikes 4 times with mace power (18, 15, 18.75, 22.5)",
-  "item.throwndiscs.bloody_sword": "Bloody Dagger"
+  "item.throwndiscs.bloody_sword": "Bloody Dagger",
+  "item.throwndiscs.dome_remote": "Dome Remote",
+  "effect.throwndiscs.dome": "Dome",
+  "tooltip.throwndiscs.dome_remote.use": "Right-click: blue dome around you for 20 s",
+  "tooltip.throwndiscs.dome_remote.reflect": "Reflects any attack and projectile back at the enemy",
+  "tooltip.throwndiscs.dome_remote.buffs": "While active: Speed II and Strength II",
+  "tooltip.throwndiscs.dome_remote.cooldown": "Cooldown: 2 min"
 }

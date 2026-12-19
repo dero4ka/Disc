@@ -30,5 +30,11 @@
   "item.throwndiscs.warden_disc": "Метательный Резонатор Бездны",
   "item.throwndiscs.warden_disc_ghost": "Призрачный Резонатор Бездны",
   "tooltip.throwndiscs.disc.warden": "Попадание: слепота на 5 с и серия из 4 ударов силой булавы (18, 15, 18.75, 22.5)",
-  "item.throwndiscs.bloody_sword": "Кровавый кинжал"
+  "item.throwndiscs.bloody_sword": "Кровавый кинжал",
+  "item.throwndiscs.dome_remote": "Пульт Купола",
+  "effect.throwndiscs.dome": "Купол",
+  "tooltip.throwndiscs.dome_remote.use": "ПКМ: синий купол вокруг вас на 20 с",
+  "tooltip.throwndiscs.dome_remote.reflect": "Отражает любые атаки и снаряды обратно во врага",
+  "tooltip.throwndiscs.dome_remote.buffs": "Пока купол активен: Скорость II и Сила II",
+  "tooltip.throwndiscs.dome_remote.cooldown": "Перезарядка: 2 мин"
 }

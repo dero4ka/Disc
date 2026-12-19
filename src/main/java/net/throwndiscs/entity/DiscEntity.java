@@ -333,6 +333,11 @@ public class DiscEntity extends Projectile {
 
     private void hurtTarget(Entity target) {
         if (!(level() instanceof ServerLevel serverLevel)) return;
+        // Купол: диск отражается, цель не получает ни урона, ни слепоты, ни эха, ни молний; владелец получает урон обратно
+        if (target instanceof LivingEntity domed && net.throwndiscs.dome.DomeEvents.isDomed(domed)) {
+            net.throwndiscs.dome.DomeEvents.deflectDisc(serverLevel, domed, this, getOwner(), tier.damage());
+            return;
+        }
         ItemStack weapon = this.weapon != null ? this.weapon : getItem();
         DamageSource source = damageSources().thrown(this, getOwner());
 

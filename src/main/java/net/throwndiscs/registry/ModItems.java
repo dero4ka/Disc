@@ -8,6 +8,7 @@ import net.throwndiscs.item.BattleAxeItem;
 import net.throwndiscs.item.BloodySwordItem;
 import net.throwndiscs.item.DiscItem;
 import net.throwndiscs.item.DiscTier;
+import net.throwndiscs.item.DomeRemoteItem;
 import net.throwndiscs.item.WardenMaceItem;
 
 public class ModItems {
@@ -35,6 +36,9 @@ public class ModItems {
             ITEMS.register("battle_axe", BattleAxeItem::new);
     public static final DeferredItem<BloodySwordItem> BLOODY_SWORD =
             ITEMS.register("bloody_sword", BloodySwordItem::new);
+    // Пульт купола: ПКМ - синяя сфера на 20 с (DomeEvents), перезарядка 2 мин
+    public static final DeferredItem<DomeRemoteItem> DOME_REMOTE =
+            ITEMS.register("dome_remote", DomeRemoteItem::new);
 
 
     // Призрачные диски: только визуал для копий от "Раздвоения". Предметами в игре не используются,
