@@ -48,7 +48,7 @@ import net.throwndiscs.registry.ModEffects;
 public class DomeEvents {
     public static final double RADIUS = 3.2;
     public static final int DURATION_TICKS = 20 * 20;      // 20 секунд
-    public static final int COOLDOWN_TICKS = 2 * 60 * 20;  // 2 минуты
+    public static final int COOLDOWN_TICKS = 1 * 60 * 20;  // 1 минута
     public static final int BUFF_AMPLIFIER = 1;            // уровень II
 
     private static final int WAVE_TICKS = 14;
