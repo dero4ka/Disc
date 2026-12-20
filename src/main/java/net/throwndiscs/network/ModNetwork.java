@@ -7,7 +7,9 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.throwndiscs.GrappleEvents;
 import net.throwndiscs.ThrownDiscs;
+import net.throwndiscs.client.DroneFpv;
 import net.throwndiscs.dome.ClientDomeState;
+import net.throwndiscs.entity.DroneEntity;
 
 @EventBusSubscriber(modid = ThrownDiscs.MODID, bus = EventBusSubscriber.Bus.MOD)
 public class ModNetwork {
@@ -24,5 +26,20 @@ public class ModNetwork {
         registrar.playToClient(DomeHitPayload.TYPE, DomeHitPayload.STREAM_CODEC, (payload, context) ->
                 context.enqueueWork(() -> ClientDomeState.addHit(payload.entityId(),
                         payload.dx(), payload.dy(), payload.dz(), context.player().level().getGameTime())));
+        // FPV-дрон: ввод пилота (клиент -> сервер) и начало/конец управления (сервер -> клиент)
+        registrar.playToServer(DroneInputPayload.TYPE, DroneInputPayload.STREAM_CODEC, (payload, context) ->
+                context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        DroneEntity drone = DroneEntity.registered(player.getUUID());
+                        if (drone != null && drone.isControlled() && drone.level() == player.level()) {
+                            drone.applyInput(payload.forward(), payload.strafe(), payload.vertical(),
+                                    payload.yaw(), payload.pitch(),
+                                    (payload.flags() & DroneInputPayload.FLAG_DETONATE) != 0,
+                                    (payload.flags() & DroneInputPayload.FLAG_EXIT) != 0);
+                        }
+                    }
+                }));
+        registrar.playToClient(DroneStatePayload.TYPE, DroneStatePayload.STREAM_CODEC, (payload, context) ->
+                context.enqueueWork(() -> DroneFpv.onState(payload)));
     }
 }

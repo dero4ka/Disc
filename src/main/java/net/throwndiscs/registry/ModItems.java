@@ -8,7 +8,9 @@ import net.throwndiscs.item.BattleAxeItem;
 import net.throwndiscs.item.BloodySwordItem;
 import net.throwndiscs.item.DiscItem;
 import net.throwndiscs.item.DiscTier;
+import net.throwndiscs.item.DomeBladeItem;
 import net.throwndiscs.item.DomeRemoteItem;
+import net.throwndiscs.item.DroneRemoteItem;
 import net.throwndiscs.item.WardenMaceItem;
 
 public class ModItems {
@@ -39,6 +41,12 @@ public class ModItems {
     // Пульт купола: ПКМ - синяя сфера на 20 с (DomeEvents), перезарядка 2 мин
     public static final DeferredItem<DomeRemoteItem> DOME_REMOTE =
             ITEMS.register("dome_remote", DomeRemoteItem::new);
+    // Клинок Купола: меч, ПКМ включает тот же купол, что и пульт (DomeBladeItem)
+    public static final DeferredItem<DomeBladeItem> DOME_BLADE =
+            ITEMS.register("dome_blade", DomeBladeItem::new);
+    // Пульт FPV-дрона: 1-е нажатие выпускает дрон, 2-е включает управление (DroneRemoteItem)
+    public static final DeferredItem<DroneRemoteItem> DRONE_REMOTE =
+            ITEMS.register("drone_remote", DroneRemoteItem::new);
 
 
     // Призрачные диски: только визуал для копий от "Раздвоения". Предметами в игре не используются,
