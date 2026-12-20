@@ -26,41 +26,24 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.throwndiscs.client.DroneSoundInstance;
 import net.throwndiscs.network.DroneStatePayload;
-import net.throwndiscs.registry.ModItems;
 
 /**
- * FPV-дрон. Появляется по первому нажатию пульта (лежит на земле), по второму нажатию игрок садится "в очки":
- * камера переключается на дрон (клиент: client/DroneFpv), а ввод (WASD, Пробел, Shift, мышь) уходит на сервер
- * пакетом DroneInputPayload и двигает дрон здесь.
+ * Дрон (все виды - см. DroneType). Появляется по первому нажатию пульта (лежит на земле), по второму нажатию игрок
+ * садится "в очки": камера переключается на дрон (клиент: client/DroneFpv), а ввод уходит на сервер пакетом
+ * DroneInputPayload и двигает дрон здесь. Перезарядки у пульта нет.
  *
- * Управление: W/S/A/D - горизонтальный полёт относительно взгляда, Пробел - вверх, Shift - вниз, мышь - камера и курс.
+ * Квадрокоптеры (Шершень, Ястреб): W/S/A/D - полёт относительно взгляда, Пробел - вверх, Shift - вниз, мышь - камера и курс.
+ * Самолёты (Скорпион, Копьё): мышь - курс и высота (дрон поворачивает с ограниченной скоростью), W/S - тяга.
  * ЛКМ - подрыв, X (настраивается) - выйти из управления, дрон упадёт на месте.
- * Дрон взрывается (урон DAMAGE, блоки не ломаются, см. DroneBlast) при ударе о моба/игрока, при сильном ударе о блок
- * (скорость в момент удара больше CRASH_SPEED) и по ЛКМ. Без управления (сел на землю, кончилась батарея, потеряна связь) дрон просто падает и не взрывается.
- * Все числа ниже - константы, их можно менять.
+ * Дрон взрывается (урон DroneType.damage, блоки не ломаются, см. DroneBlast) при ударе о моба/игрока, при сильном
+ * ударе о блок и по ЛКМ. Без управления (сел на землю, кончилась батарея, потеряна связь) дрон просто падает.
  */
 public class DroneEntity extends Entity implements TraceableEntity {
     // ---------------------------------------------------------------- настройки
     /** Дальность связи (блоков). Дальше - потеря сигнала, управление отключается. Не больше расстояния прорисовки сервера. */
     public static final double MAX_RANGE = 96.0;
-    /** Заряд батареи: сколько тиков можно лететь за одно управление (20 тиков = 1 с). */
-    public static final int FLIGHT_TICKS = 60 * 20;
-    /** Перезарядка пульта после ВЗРЫВА дрона. Потеря сигнала, выход, конец батареи и т.п. перезарядки не дают. */
-    public static final int REMOTE_COOLDOWN_TICKS = 60 * 20;
     /** Лежащий без дела дрон исчезает через столько тиков. */
     public static final int IDLE_DESPAWN_TICKS = 5 * 60 * 20;
-    /** Максимальная скорость по горизонтали, блоков в тик (1.1 = 22 блока в секунду, примерно 79 км/ч). */
-    public static final double MAX_SPEED = 1.1;
-    public static final double MAX_VERT_SPEED = 0.55;
-    /** Инерция: доля разницы между желаемой и текущей скоростью, которая добирается за тик. */
-    public static final double ACCEL = 0.16;
-    /** Если при ударе о блок потеряно больше такой скорости (блоков в тик) - дрон взрывается. */
-    public static final double CRASH_SPEED = 0.45;
-    /** Урон взрыва живым существам (в HP; 2 HP = 1 сердце). Блоки взрыв НЕ ломает. */
-    public static final float DAMAGE = 200.0F;
-    /** В этом радиусе (блоков) урон полный, дальше слабеет до четверти на краю радиуса DAMAGE_RADIUS. */
-    public static final double FULL_DAMAGE_RADIUS = 3.0;
-    public static final double DAMAGE_RADIUS = 7.0;
 
     // причины окончания управления (ключи message.throwndiscs.drone.end.N в lang)
     public static final int END_EXIT = 0;
@@ -77,20 +60,31 @@ public class DroneEntity extends Entity implements TraceableEntity {
     /** Дрон каждого владельца (только сервер). Чистится при удалении дрона и при остановке сервера. */
     private static final Map<UUID, DroneEntity> BY_OWNER = new HashMap<>();
 
+    private final DroneType droneType;
+
     // ---- сервер: ввод пилота
     private float inForward, inStrafe, inVertical, inYaw, inPitch;
     private boolean reqDetonate, reqExit;
-    private int controlTicks;
+    private float throttle = 0.65F;
+    private int controlTicks, controlAge;
     private int idleTicks, offlineTicks;
     private boolean exploded;
 
-    // ---- клиент: плавный наклон корпуса и вращение винтов (читает DroneRenderer)
+    // ---- клиент: плавный наклон корпуса, вращение винтов, сглаженный курс (читает DroneRenderer и DroneFpv)
     public float leanPitch, leanPitchO, leanRoll, leanRollO;
     public float propSpin, propSpinO, propSpeed;
+    public float viewYaw, viewYawO, viewPitch, viewPitchO;
+    private boolean viewInit;
+    private float lastYaw;
 
-    public DroneEntity(EntityType<? extends DroneEntity> type, Level level) {
+    public DroneEntity(EntityType<? extends DroneEntity> type, Level level, DroneType droneType) {
         super(type, level);
+        this.droneType = droneType;
         this.setSilent(true); // шаги и прочие звуки Entity не нужны, свои звуки играем сами
+    }
+
+    public DroneType getDroneType() {
+        return droneType;
     }
 
     @Override
@@ -139,14 +133,20 @@ public class DroneEntity extends Entity implements TraceableEntity {
     /** Включает управление: камера игрока переходит на дрон. false - уже управляется или взорван. */
     public boolean startControl(ServerPlayer pilot) {
         if (isControlled() || exploded || isRemoved()) return false;
-        controlTicks = FLIGHT_TICKS;
+        controlTicks = droneType.flightTicks;
+        controlAge = 0;
+        throttle = 0.65F;
         inYaw = pilot.getYRot();
-        inPitch = pilot.getXRot();
+        inPitch = droneType.isPlane() ? -18.0F : pilot.getXRot();
         inForward = inStrafe = inVertical = 0.0F;
         reqDetonate = false;
         reqExit = false;
+        if (droneType.isPlane()) { // самолёт стартует с лёгким набором высоты
+            setRot(inYaw, -18.0F);
+            setDeltaMovement(direction(inYaw, -18.0F).scale(droneType.minSpeed * 0.8));
+        }
         this.entityData.set(DATA_CONTROLLED, true);
-        PacketDistributor.sendToPlayer(pilot, new DroneStatePayload(true, getId(), FLIGHT_TICKS));
+        PacketDistributor.sendToPlayer(pilot, new DroneStatePayload(true, getId(), droneType.flightTicks));
         this.level().playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.9F, 1.9F);
         return true;
     }
@@ -178,6 +178,13 @@ public class DroneEntity extends Entity implements TraceableEntity {
 
     private static float unit(float v) {
         return Float.isFinite(v) ? Mth.clamp(v, -1.0F, 1.0F) : 0.0F;
+    }
+
+    /** Единичный вектор взгляда по курсу и наклону (наклон вниз - положительный, как у Minecraft). */
+    private static Vec3 direction(float yaw, float pitch) {
+        double y = yaw * (Math.PI / 180.0);
+        double p = pitch * (Math.PI / 180.0);
+        return new Vec3(-Math.sin(y) * Math.cos(p), -Math.sin(p), Math.cos(y) * Math.cos(p));
     }
 
     // ------------------------------------------------------------------ тик
@@ -227,27 +234,20 @@ public class DroneEntity extends Entity implements TraceableEntity {
             endControl(pilot, END_SIGNAL);
             return;
         }
+        controlAge++;
 
-        setRot(inYaw, inPitch);
-        double yawRad = inYaw * (Math.PI / 180.0);
-        double fx = -Math.sin(yawRad), fz = Math.cos(yawRad); // вперёд
-        double lx = Math.cos(yawRad), lz = Math.sin(yawRad);  // влево
-        double mx = fx * inForward + lx * inStrafe;
-        double mz = fz * inForward + lz * inStrafe;
-        double len = Math.sqrt(mx * mx + mz * mz);
-        if (len > 1.0) {
-            mx /= len;
-            mz /= len;
+        Vec3 vel;
+        if (droneType.isPlane()) {
+            vel = planeVelocity();
+        } else {
+            vel = quadVelocity();
         }
-        Vec3 target = new Vec3(mx * MAX_SPEED, inVertical * MAX_VERT_SPEED, mz * MAX_SPEED);
-        Vec3 vel = getDeltaMovement();
-        vel = vel.add(target.subtract(vel).scale(ACCEL));
         setDeltaMovement(vel);
         move(MoverType.SELF, vel);
 
         // сколько скорости съел удар (move обнуляет составляющие, в которые упёрлись)
         Vec3 after = getDeltaMovement();
-        if (vel.subtract(after).length() > CRASH_SPEED) {
+        if (controlAge > 8 && vel.subtract(after).length() > droneType.crashSpeed) {
             detonate();
             return;
         }
@@ -263,9 +263,43 @@ public class DroneEntity extends Entity implements TraceableEntity {
         }
     }
 
+    private Vec3 quadVelocity() {
+        setRot(inYaw, inPitch);
+        double yawRad = inYaw * (Math.PI / 180.0);
+        double fx = -Math.sin(yawRad), fz = Math.cos(yawRad); // вперёд
+        double lx = Math.cos(yawRad), lz = Math.sin(yawRad);  // влево
+        double mx = fx * inForward + lx * inStrafe;
+        double mz = fz * inForward + lz * inStrafe;
+        double len = Math.sqrt(mx * mx + mz * mz);
+        if (len > 1.0) {
+            mx /= len;
+            mz /= len;
+        }
+        Vec3 target = new Vec3(mx * droneType.maxSpeed, inVertical * droneType.vertSpeed, mz * droneType.maxSpeed);
+        Vec3 vel = getDeltaMovement();
+        return vel.add(target.subtract(vel).scale(droneType.accel));
+    }
+
+    private Vec3 planeVelocity() {
+        throttle = Mth.clamp(throttle + inForward * 0.025F, 0.0F, 1.0F); // W - прибавить тягу, S - убавить
+        // первые полсекунды после запуска самолёт набирает высоту, чтобы не врезаться сразу в землю
+        float wantPitch = controlAge < 30 ? Math.min(inPitch, -12.0F) : inPitch;
+        wantPitch = Mth.clamp(wantPitch, -75.0F, 75.0F);
+        float yaw = getYRot();
+        float pitch = getXRot();
+        yaw += Mth.clamp(Mth.wrapDegrees(inYaw - yaw), -droneType.turnYaw, droneType.turnYaw);
+        pitch += Mth.clamp(wantPitch - pitch, -droneType.turnPitch, droneType.turnPitch);
+        setRot(yaw, pitch);
+        double speed = Mth.lerp(throttle, droneType.minSpeed, droneType.maxSpeed);
+        Vec3 target = direction(yaw, pitch).scale(speed);
+        Vec3 vel = getDeltaMovement();
+        return vel.add(target.subtract(vel).scale(droneType.accel));
+    }
+
     private void idleTick(ServerPlayer pilot) {
         Vec3 v = getDeltaMovement();
-        v = new Vec3(v.x * 0.7, (v.y - 0.04) * 0.98, v.z * 0.7);
+        double drag = droneType.isPlane() ? 0.9 : 0.7;
+        v = new Vec3(v.x * drag, (v.y - 0.04) * 0.98, v.z * drag);
         setDeltaMovement(v);
         move(MoverType.SELF, v);
         if (onGround()) {
@@ -283,15 +317,35 @@ public class DroneEntity extends Entity implements TraceableEntity {
     }
 
     private void clientTick() {
+        if (!viewInit) {
+            viewYaw = viewYawO = getYRot();
+            viewPitch = viewPitchO = getXRot();
+            lastYaw = getYRot();
+            viewInit = true;
+        }
         leanPitchO = leanPitch;
         leanRollO = leanRoll;
         propSpinO = propSpin;
+        viewYawO = viewYaw;
+        viewPitchO = viewPitch;
+        // сглаживаем курс и наклон (пакеты приходят раз в тик, без сглаживания картинка дёргается)
+        viewYaw += Mth.wrapDegrees(getYRot() - viewYaw) * 0.6F;
+        viewPitch += (getXRot() - viewPitch) * 0.6F;
+
         Vec3 v = getDeltaMovement();
-        double yawRad = getYRot() * (Math.PI / 180.0);
-        double fwd = v.x * -Math.sin(yawRad) + v.z * Math.cos(yawRad);
-        double left = v.x * Math.cos(yawRad) + v.z * Math.sin(yawRad);
-        float targetPitch = (float) Mth.clamp(fwd / MAX_SPEED, -1.0, 1.0) * 28.0F;   // нос вниз при полёте вперёд
-        float targetRoll = (float) Mth.clamp(-left / MAX_SPEED, -1.0, 1.0) * 26.0F;  // крен в сторону движения
+        float targetPitch = 0.0F;
+        float targetRoll;
+        if (droneType.isPlane()) {
+            float dy = Mth.wrapDegrees(getYRot() - lastYaw); // поворот за тик -> крен в вираже
+            lastYaw = getYRot();
+            targetRoll = Mth.clamp(dy * 3.5F, -38.0F, 38.0F);
+        } else {
+            double yawRad = getYRot() * (Math.PI / 180.0);
+            double fwd = v.x * -Math.sin(yawRad) + v.z * Math.cos(yawRad);
+            double left = v.x * Math.cos(yawRad) + v.z * Math.sin(yawRad);
+            targetPitch = (float) Mth.clamp(fwd / droneType.maxSpeed, -1.0, 1.0) * 28.0F; // нос вниз при полёте вперёд
+            targetRoll = (float) Mth.clamp(-left / droneType.maxSpeed, -1.0, 1.0) * 26.0F; // крен в сторону движения
+        }
         leanPitch += (targetPitch - leanPitch) * 0.25F;
         leanRoll += (targetRoll - leanRoll) * 0.25F;
         propSpeed += ((isControlled() ? 1.0F : 0.0F) - propSpeed) * 0.12F;
@@ -305,16 +359,13 @@ public class DroneEntity extends Entity implements TraceableEntity {
     public void detonate() {
         if (this.level().isClientSide || exploded) return;
         exploded = true;
+        UUID ownerId = getOwnerId();
         if (isControlled()) {
-            endControl(this.level().getPlayerByUUID(getOwnerId() == null ? new UUID(0L, 0L) : getOwnerId()) instanceof ServerPlayer sp ? sp : null,
+            endControl(ownerId != null && this.level().getPlayerByUUID(ownerId) instanceof ServerPlayer sp ? sp : null,
                     END_DESTROYED);
         }
-        Entity owner = getOwner();
         if (this.level() instanceof ServerLevel serverLevel) {
-            DroneBlast.detonate(serverLevel, this, owner, position().add(0.0, getBbHeight() * 0.5, 0.0));
-        }
-        if (owner instanceof ServerPlayer ownerPlayer) { // кд пульта только после взрыва
-            ownerPlayer.getCooldowns().addCooldown(ModItems.DRONE_REMOTE.get(), REMOTE_COOLDOWN_TICKS);
+            DroneBlast.detonate(serverLevel, this, getOwner(), position().add(0.0, getBbHeight() * 0.5, 0.0));
         }
         discard();
     }

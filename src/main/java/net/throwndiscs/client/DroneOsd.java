@@ -40,7 +40,7 @@ public class DroneOsd {
         double distance = drone.distanceTo(mc.player);
         double ratio = Mth.clamp(distance / DroneEntity.MAX_RANGE, 0.0, 1.5);
         double kmh = vel.length() * 20.0 * 3.6;
-        double speedFrac = Mth.clamp(vel.length() / DroneEntity.MAX_SPEED, 0.0, 1.0);
+        double speedFrac = Mth.clamp(vel.length() / drone.getDroneType().maxSpeed, 0.0, 1.0);
         float battery = Mth.clamp(DroneFpv.ticksLeft / (float) DroneFpv.ticksTotal, 0.0F, 1.0F);
         double cell = 3.3 + 0.9 * battery;
         int signal = ratio < 0.45 ? 4 : ratio < 0.65 ? 3 : ratio < 0.8 ? 2 : ratio < 0.92 ? 1 : 0;
@@ -70,6 +70,12 @@ public class DroneOsd {
                 : String.format(Locale.ROOT, "%.1f KM", DroneFpv.flown / 1000.0);
         text(g, font, flown, mx, 12, TEXT);
         text(g, font, String.format(Locale.ROOT, "%.1fV", cell), mx, 30, TEXT);
+        text(g, font, Component.translatable(drone.getDroneType().nameKey()).getString().toUpperCase(Locale.ROOT), mx, 48, 1.0F);
+        if (drone.getDroneType().isPlane()) {
+            double span = drone.getDroneType().maxSpeed - drone.getDroneType().minSpeed;
+            int thr = (int) Math.round(Mth.clamp((vel.length() - drone.getDroneType().minSpeed) / span, 0.0, 1.0) * 100.0);
+            text(g, font, "THR " + thr + "%", mx, 60, 1.0F);
+        }
 
         // сверху по центру: компас
         float ppd = 4.5F;
@@ -141,7 +147,8 @@ public class DroneOsd {
         text(g, font, ((int) ((1.0F - battery) * 1500.0F)) + "MAH", mx + 22, by + 36, TEXT);
 
         // снизу по центру: режим и расстояние до пилота
-        textC(g, font, ratio > 0.92 ? "FAILSAFE" : "ANGLE", cx, H - 40, TEXT);
+        String mode = drone.getDroneType().isPlane() ? "CRUISE" : "ANGLE";
+        textC(g, font, ratio > 0.92 ? "FAILSAFE" : mode, cx, H - 40, TEXT);
         textC(g, font, ((int) distance) + "M", cx, H - 22, TEXT);
 
         // снизу справа: вертикальная скорость, таймер
@@ -156,7 +163,7 @@ public class DroneOsd {
         }
         // подсказка клавиш первые 10 секунд
         if (DroneFpv.ticksSinceStart < 200) {
-            String hint = Component.translatable("hud.throwndiscs.drone.hint",
+            String hint = Component.translatable(drone.getDroneType().isPlane() ? "hud.throwndiscs.drone.hint_plane" : "hud.throwndiscs.drone.hint",
                     DroneFpv.EXIT_KEY.getTranslatedKeyMessage().getString()).getString();
             textC(g, font, hint, cx, H - 78, 1.0F);
         }

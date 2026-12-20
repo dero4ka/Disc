@@ -191,8 +191,12 @@ public class DroneFpv {
         // курс и наклон камеры берём прямо с мыши, без задержки сети
         float yaw = Mth.rotLerp(pt, p.yRotO, p.getYRot());
         float pitch = Mth.lerp(pt, p.xRotO, p.getXRot());
+        if (drone.getDroneType().isPlane()) { // у самолёта камера смотрит туда, куда он реально летит
+            yaw = Mth.rotLerp(pt, drone.viewYawO, drone.viewYaw);
+            pitch = Mth.lerp(pt, drone.viewPitchO, drone.viewPitch);
+        }
         double t = mc.level.getGameTime() + pt;
-        double speed = Mth.clamp(drone.getDeltaMovement().length() / DroneEntity.MAX_SPEED, 0.0, 1.0);
+        double speed = Mth.clamp(drone.getDeltaMovement().length() / drone.getDroneType().maxSpeed, 0.0, 1.0);
         float shake = (float) (0.05 + speed * 0.35); // вибрация моторов растёт со скоростью
         float jitterRoll = (float) (Math.sin(t * 2.3) * 0.5 + Math.sin(t * 5.1) * 0.3) * shake;
         float jitterPitch = (float) (Math.sin(t * 3.7) * 0.4 + Math.sin(t * 6.3) * 0.25) * shake;

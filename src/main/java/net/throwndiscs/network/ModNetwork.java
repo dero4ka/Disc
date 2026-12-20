@@ -11,6 +11,7 @@ import net.throwndiscs.client.ClientBlast;
 import net.throwndiscs.client.DroneFpv;
 import net.throwndiscs.dome.ClientDomeState;
 import net.throwndiscs.entity.DroneEntity;
+import net.throwndiscs.item.DroneRemoteItem;
 
 @EventBusSubscriber(modid = ThrownDiscs.MODID, bus = EventBusSubscriber.Bus.MOD)
 public class ModNetwork {
@@ -44,5 +45,11 @@ public class ModNetwork {
                 context.enqueueWork(() -> DroneFpv.onState(payload)));
         registrar.playToClient(DroneBlastPayload.TYPE, DroneBlastPayload.STREAM_CODEC, (payload, context) ->
                 context.enqueueWork(() -> ClientBlast.add(payload)));
+        registrar.playToServer(DroneMenuPayload.TYPE, DroneMenuPayload.STREAM_CODEC, (payload, context) ->
+                context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        DroneRemoteItem.handleMenu(player, payload.action(), payload.typeIndex());
+                    }
+                }));
     }
 }

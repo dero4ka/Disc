@@ -8,6 +8,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.throwndiscs.ThrownDiscs;
 import net.throwndiscs.entity.DiscEntity;
 import net.throwndiscs.entity.DroneEntity;
+import net.throwndiscs.entity.DroneType;
 
 public class ModEntities {
     public static final DeferredRegister<EntityType<?>> ENTITIES =
@@ -21,12 +22,28 @@ public class ModEntities {
                     .fireImmune()
                     .build("disc"));
 
-    /** FPV-дрон: управляется с пульта (DroneRemoteItem), клиентская часть - client/DroneFpv. */
-    public static final DeferredHolder<EntityType<?>, EntityType<DroneEntity>> DRONE = ENTITIES.register("drone",
-            () -> EntityType.Builder.<DroneEntity>of(DroneEntity::new, MobCategory.MISC)
-                    .sized(0.7f, 0.35f)
-                    .clientTrackingRange(10)
-                    .updateInterval(1)
-                    .fireImmune()
-                    .build("drone"));
+    /** Дроны (по одному виду сущности на каждый DroneType): управляются с пульта (DroneRemoteItem), клиент - client/DroneFpv. */
+    public static final DeferredHolder<EntityType<?>, EntityType<DroneEntity>> DRONE = drone(DroneType.HORNET);
+    public static final DeferredHolder<EntityType<?>, EntityType<DroneEntity>> DRONE_HAWK = drone(DroneType.HAWK);
+    public static final DeferredHolder<EntityType<?>, EntityType<DroneEntity>> DRONE_SCORPION = drone(DroneType.SCORPION);
+    public static final DeferredHolder<EntityType<?>, EntityType<DroneEntity>> DRONE_LANCE = drone(DroneType.LANCE);
+
+    private static DeferredHolder<EntityType<?>, EntityType<DroneEntity>> drone(DroneType type) {
+        return ENTITIES.register(type.entityPath,
+                () -> EntityType.Builder.<DroneEntity>of((t, level) -> new DroneEntity(t, level, type), MobCategory.MISC)
+                        .sized(type.width, type.height)
+                        .clientTrackingRange(10)
+                        .updateInterval(1)
+                        .fireImmune()
+                        .build(type.entityPath));
+    }
+
+    public static DeferredHolder<EntityType<?>, EntityType<DroneEntity>> of(DroneType type) {
+        return switch (type) {
+            case HORNET -> DRONE;
+            case HAWK -> DRONE_HAWK;
+            case SCORPION -> DRONE_SCORPION;
+            case LANCE -> DRONE_LANCE;
+        };
+    }
 }

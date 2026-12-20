@@ -17,7 +17,7 @@ public class DroneSoundInstance extends AbstractTickableSoundInstance {
         this.looping = true;
         this.delay = 0;
         this.volume = 0.6F;
-        this.pitch = 1.4F;
+        this.pitch = drone.getDroneType().soundPitch;
         this.x = drone.getX();
         this.y = drone.getY();
         this.z = drone.getZ();
@@ -36,8 +36,8 @@ public class DroneSoundInstance extends AbstractTickableSoundInstance {
         this.x = drone.getX();
         this.y = drone.getY();
         this.z = drone.getZ();
-        float speed = (float) Math.min(1.0, drone.getDeltaMovement().length() / DroneEntity.MAX_SPEED);
+        float speed = (float) Math.min(1.0, drone.getDeltaMovement().length() / drone.getDroneType().maxSpeed);
         this.volume = 0.55F + 0.45F * speed;
-        this.pitch = 1.35F + 0.8F * speed;
+        this.pitch = drone.getDroneType().soundPitch + 0.8F * speed;
     }
 }
