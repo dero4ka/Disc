@@ -26,6 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.throwndiscs.client.DroneSoundInstance;
 import net.throwndiscs.network.DroneStatePayload;
+import net.throwndiscs.registry.ModItems;
 
 /**
  * FPV-дрон. Появляется по первому нажатию пульта (лежит на земле), по второму нажатию игрок садится "в очки":
@@ -44,7 +45,7 @@ public class DroneEntity extends Entity implements TraceableEntity {
     public static final double MAX_RANGE = 96.0;
     /** Заряд батареи: сколько тиков можно лететь за одно управление (20 тиков = 1 с). */
     public static final int FLIGHT_TICKS = 60 * 20;
-    /** Перезарядка пульта после начала управления (2-е нажатие). */
+    /** Перезарядка пульта после ВЗРЫВА дрона. Потеря сигнала, выход, конец батареи и т.п. перезарядки не дают. */
     public static final int REMOTE_COOLDOWN_TICKS = 60 * 20;
     /** Лежащий без дела дрон исчезает через столько тиков. */
     public static final int IDLE_DESPAWN_TICKS = 5 * 60 * 20;
@@ -308,8 +309,12 @@ public class DroneEntity extends Entity implements TraceableEntity {
             endControl(this.level().getPlayerByUUID(getOwnerId() == null ? new UUID(0L, 0L) : getOwnerId()) instanceof ServerPlayer sp ? sp : null,
                     END_DESTROYED);
         }
+        Entity owner = getOwner();
         if (this.level() instanceof ServerLevel serverLevel) {
-            DroneBlast.detonate(serverLevel, this, getOwner(), position().add(0.0, getBbHeight() * 0.5, 0.0));
+            DroneBlast.detonate(serverLevel, this, owner, position().add(0.0, getBbHeight() * 0.5, 0.0));
+        }
+        if (owner instanceof ServerPlayer ownerPlayer) { // кд пульта только после взрыва
+            ownerPlayer.getCooldowns().addCooldown(ModItems.DRONE_REMOTE.get(), REMOTE_COOLDOWN_TICKS);
         }
         discard();
     }

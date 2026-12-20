@@ -23,7 +23,8 @@ import net.throwndiscs.registry.ModEntities;
 /**
  * Пульт FPV-дрона.
  * 1-е нажатие (ПКМ): перед игроком появляется дрон.
- * 2-е нажатие: включается управление дроном (камера дрона, экран FPV) и стартует перезарядка 1 минута.
+ * 2-е нажатие: включается управление дроном (камера дрона, экран FPV).
+ * Перезарядка пульта (1 минута) включается только после взрыва дрона (DroneEntity.detonate).
  * Shift+ПКМ: убрать дрон (например, чтобы выпустить новый в другом месте).
  */
 public class DroneRemoteItem extends Item {
@@ -67,9 +68,7 @@ public class DroneRemoteItem extends Item {
             player.displayClientMessage(Component.translatable("message.throwndiscs.drone.too_far"), true);
             return;
         }
-        if (drone.startControl(player)) {
-            player.getCooldowns().addCooldown(this, DroneEntity.REMOTE_COOLDOWN_TICKS);
-        }
+        drone.startControl(player); // перезарядки здесь нет: она включается только после взрыва дрона
     }
 
     private static void spawn(Level level, ServerPlayer player) {
