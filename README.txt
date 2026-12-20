@@ -90,4 +90,6 @@ Thrown Discs - NeoForge 1.21.1
   Все числа (скорость, батарея, дальность, мощность взрыва, ломание блоков) - константы в начале entity/DroneEntity.java.
   Код: entity/DroneEntity, item/DroneRemoteItem, network/Drone*Payload, client/DroneFpv (камера и ввод), client/DroneOsd (экран),
   client/DroneRenderer + DroneModel (внешний вид), client/DroneSoundInstance (гул моторов).
-  Рецепт: громоотвод, 4 железа, око Эндера, TNT.
+  Рецепт: TNT в центре, незеритовые блоки по бокам, красная пыль по углам.
+  Взрыв: урон 200 HP с затуханием по расстоянию (полный в радиусе 3 блоков, до 7), блоки не ломаются, за стеной урон меньше.
+  Огненный шар, ударная волна, столб дыма, гром и тряска камеры рядом (entity/DroneBlast.java, client/ClientBlast.java).

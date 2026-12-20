@@ -43,7 +43,7 @@
   "tooltip.throwndiscs.drone_remote.deploy": "ПКМ: выпустить FPV-дрон",
   "tooltip.throwndiscs.drone_remote.pilot": "ПКМ ещё раз: взять управление (перезарядка 1 мин)",
   "tooltip.throwndiscs.drone_remote.controls": "WASD / Пробел / Shift / мышь: полёт. X: выйти",
-  "tooltip.throwndiscs.drone_remote.boom": "ЛКМ или таран цели: подрыв",
+  "tooltip.throwndiscs.drone_remote.boom": "ЛКМ или таран цели: взрыв (урон 200, блоки не ломает)",
   "tooltip.throwndiscs.drone_remote.dismiss": "Shift + ПКМ: убрать дрон",
   "tooltip.throwndiscs.drone_remote.cooldown": "Батарея 1 мин, дальность 96 блоков",
   "message.throwndiscs.drone.spawned": "Дрон выпущен. Нажмите на пульт ещё раз, чтобы взять управление",

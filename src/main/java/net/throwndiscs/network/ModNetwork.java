@@ -7,6 +7,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.throwndiscs.GrappleEvents;
 import net.throwndiscs.ThrownDiscs;
+import net.throwndiscs.client.ClientBlast;
 import net.throwndiscs.client.DroneFpv;
 import net.throwndiscs.dome.ClientDomeState;
 import net.throwndiscs.entity.DroneEntity;
@@ -41,5 +42,7 @@ public class ModNetwork {
                 }));
         registrar.playToClient(DroneStatePayload.TYPE, DroneStatePayload.STREAM_CODEC, (payload, context) ->
                 context.enqueueWork(() -> DroneFpv.onState(payload)));
+        registrar.playToClient(DroneBlastPayload.TYPE, DroneBlastPayload.STREAM_CODEC, (payload, context) ->
+                context.enqueueWork(() -> ClientBlast.add(payload)));
     }
 }

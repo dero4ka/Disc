@@ -9,6 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -33,8 +34,8 @@ import net.throwndiscs.network.DroneStatePayload;
  *
  * Управление: W/S/A/D - горизонтальный полёт относительно взгляда, Пробел - вверх, Shift - вниз, мышь - камера и курс.
  * ЛКМ - подрыв, X (настраивается) - выйти из управления, дрон упадёт на месте.
- * Дрон взрывается при ударе о моба/игрока, при сильном ударе о блок (скорость в момент удара больше CRASH_SPEED)
- * и по ЛКМ. Без управления (сел на землю, кончилась батарея, потеряна связь) дрон просто падает и не взрывается.
+ * Дрон взрывается (урон DAMAGE, блоки не ломаются, см. DroneBlast) при ударе о моба/игрока, при сильном ударе о блок
+ * (скорость в момент удара больше CRASH_SPEED) и по ЛКМ. Без управления (сел на землю, кончилась батарея, потеряна связь) дрон просто падает и не взрывается.
  * Все числа ниже - константы, их можно менять.
  */
 public class DroneEntity extends Entity implements TraceableEntity {
@@ -54,9 +55,11 @@ public class DroneEntity extends Entity implements TraceableEntity {
     public static final double ACCEL = 0.16;
     /** Если при ударе о блок потеряно больше такой скорости (блоков в тик) - дрон взрывается. */
     public static final double CRASH_SPEED = 0.45;
-    public static final float EXPLOSION_POWER = 3.5F;
-    /** true - взрыв ломает блоки как TNT, false - только урон существам. */
-    public static final boolean BREAK_BLOCKS = false;
+    /** Урон взрыва живым существам (в HP; 2 HP = 1 сердце). Блоки взрыв НЕ ломает. */
+    public static final float DAMAGE = 200.0F;
+    /** В этом радиусе (блоков) урон полный, дальше слабеет до четверти на краю радиуса DAMAGE_RADIUS. */
+    public static final double FULL_DAMAGE_RADIUS = 3.0;
+    public static final double DAMAGE_RADIUS = 7.0;
 
     // причины окончания управления (ключи message.throwndiscs.drone.end.N в lang)
     public static final int END_EXIT = 0;
@@ -305,10 +308,9 @@ public class DroneEntity extends Entity implements TraceableEntity {
             endControl(this.level().getPlayerByUUID(getOwnerId() == null ? new UUID(0L, 0L) : getOwnerId()) instanceof ServerPlayer sp ? sp : null,
                     END_DESTROYED);
         }
-        Entity owner = getOwner();
-        this.level().explode(this, damageSources().explosion(this, owner), null,
-                getX(), getY(), getZ(), EXPLOSION_POWER, false,
-                BREAK_BLOCKS ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE);
+        if (this.level() instanceof ServerLevel serverLevel) {
+            DroneBlast.detonate(serverLevel, this, getOwner(), position().add(0.0, getBbHeight() * 0.5, 0.0));
+        }
         discard();
     }
 
