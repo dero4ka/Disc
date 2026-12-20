@@ -82,7 +82,8 @@ public class DroneRemoteItem extends Item {
             Vec3 up = player.position().add(0.0, player.getBbHeight() + 0.2, 0.0);
             drone.setPos(up.x, up.y, up.z);
         }
-        drone.setRot(player.getYRot(), 0.0F);
+        drone.setYRot(player.getYRot());
+        drone.setXRot(0.0F);
         drone.setOwner(player);
         level.addFreshEntity(drone);
         level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 1.6F);
