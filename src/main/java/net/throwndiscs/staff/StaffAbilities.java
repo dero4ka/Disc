@@ -341,11 +341,11 @@ public final class StaffAbilities {
     private static int grow(ServerLevel level, ServerPlayer p, Power power) {
         BlockHitResult hit = rayBlock(level, p, 20.0);
         BlockPos center = hit.getType() == HitResult.Type.MISS ? p.blockPosition() : hit.getBlockPos();
-        ItemStack meal = new ItemStack(Items.BONE_MEAL);
+        ItemStack meal = new ItemStack(Items.BONE_MEAL, 64);   // applyBonemeal тратит по 1 за каждый успешный рост
         int grown = 0;
         for (int i = 0; i < 40; i++) {
             BlockPos at = center.offset(level.random.nextInt(9) - 4, level.random.nextInt(5) - 2, level.random.nextInt(9) - 4);
-            if (BoneMealItem.applyBonemeal(meal, level, at)) {
+            if (BoneMealItem.applyBonemeal(meal, level, at, p)) {
                 level.levelEvent(1505, at, 15);
                 grown++;
             }

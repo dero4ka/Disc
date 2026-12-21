@@ -139,7 +139,7 @@ public class KingStaffItem extends Item {
         setBlock(staff, block);
         if (!player.getAbilities().instabuild) other.shrink(1);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.ENDER_EYE_PLACE, SoundSource.PLAYERS, 1.0F, 1.2F);
+                SoundEvents.END_PORTAL_FRAME_FILL, SoundSource.PLAYERS, 1.0F, 1.2F);
         player.displayClientMessage(Component.translatable("message.throwndiscs.staff.inserted", block.getName()), true);
     }
 
