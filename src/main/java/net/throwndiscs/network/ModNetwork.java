@@ -12,6 +12,7 @@ import net.throwndiscs.client.DroneFpv;
 import net.throwndiscs.dome.ClientDomeState;
 import net.throwndiscs.entity.DroneEntity;
 import net.throwndiscs.item.DroneRemoteItem;
+import net.throwndiscs.item.KingStaffItem;
 
 @EventBusSubscriber(modid = ThrownDiscs.MODID, bus = EventBusSubscriber.Bus.MOD)
 public class ModNetwork {
@@ -49,6 +50,12 @@ public class ModNetwork {
                 context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player) {
                         DroneRemoteItem.handleMenu(player, payload.action(), payload.typeIndex());
+                    }
+                }));
+        registrar.playToServer(StaffCommandPayload.TYPE, StaffCommandPayload.STREAM_CODEC, (payload, context) ->
+                context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        KingStaffItem.handleScreen(player, payload.action(), payload.command());
                     }
                 }));
     }

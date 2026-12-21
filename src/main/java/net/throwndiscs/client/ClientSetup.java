@@ -3,12 +3,17 @@ package net.throwndiscs.client;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.throwndiscs.ThrownDiscs;
 import net.throwndiscs.entity.DroneType;
 import net.throwndiscs.registry.ModEntities;
+import net.throwndiscs.registry.ModItems;
 
 @EventBusSubscriber(modid = ThrownDiscs.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class ClientSetup {
@@ -38,5 +43,25 @@ public class ClientSetup {
     @SubscribeEvent
     public static void registerKeys(RegisterKeyMappingsEvent event) {
         event.register(DroneFpv.EXIT_KEY);
+    }
+
+    /** Посох Короля рисуется особым рендерером: древко + вставленный блок в голове. */
+    @SubscribeEvent
+    public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
+        event.registerItem(new IClientItemExtensions() {
+            private KingStaffRenderer renderer;
+
+            @Override
+            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                if (renderer == null) renderer = new KingStaffRenderer();
+                return renderer;
+            }
+        }, ModItems.KING_STAFF.get());
+    }
+
+    /** Модель древка подгружается отдельно (она не привязана ни к какому предмету). */
+    @SubscribeEvent
+    public static void registerAdditionalModels(ModelEvent.RegisterAdditional event) {
+        event.register(KingStaffRenderer.SHAFT_MODEL);
     }
 }

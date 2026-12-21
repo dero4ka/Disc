@@ -11,6 +11,7 @@ import net.throwndiscs.item.DiscTier;
 import net.throwndiscs.item.DomeBladeItem;
 import net.throwndiscs.item.DomeRemoteItem;
 import net.throwndiscs.item.DroneRemoteItem;
+import net.throwndiscs.item.KingStaffItem;
 import net.throwndiscs.item.WardenMaceItem;
 
 public class ModItems {
@@ -47,6 +48,9 @@ public class ModItems {
     // Пульт FPV-дрона: 1-е нажатие выпускает дрон, 2-е включает управление (DroneRemoteItem)
     public static final DeferredItem<DroneRemoteItem> DRONE_REMOTE =
             ITEMS.register("drone_remote", DroneRemoteItem::new);
+    // Посох Короля: в голову вставляется любой блок, от него зависят способности (KingStaffItem, staff/StaffPower)
+    public static final DeferredItem<KingStaffItem> KING_STAFF =
+            ITEMS.register("king_staff", KingStaffItem::new);
 
 
     // Призрачные диски: только визуал для копий от "Раздвоения". Предметами в игре не используются,
