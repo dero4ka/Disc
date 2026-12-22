@@ -6,6 +6,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -36,19 +37,30 @@ public class SunAbilities {
     public static final int STARFALL = 2; // Shift+ПКМ
     public static final int CROWN = 3;    // Shift+ЛКМ
 
-    private static final int[] COOLDOWN = {20, 8 * 20, 45 * 20, 60 * 20};
+    private static final int[] COOLDOWN = {3 * 20, 10 * 20, 45 * 20, 60 * 20};
 
-    public static final double BEAM_RANGE = 32.0;
-    public static final double FLARE_RADIUS = 9.0;
-    public static final double STAR_RADIUS = 9.0;
-    public static final int STAR_FALL_TICKS = 40;
+    public static final double BLADE_RANGE = 32.0;
+    public static final int BLADES = 5;
+    public static final int BLADE_FIRST = 8;       // когда срывается первый клинок
+    public static final int BLADE_STEP = 3;        // пауза между клинками
+    public static final int BLADE_FLIGHT = 6;      // время полёта
+    public static final double PILLAR_RADIUS = 9.0;
+    public static final int PILLAR_DELAY = 10;
+    public static final double JUDGE_RADIUS = 6.0;
+    public static final int JUDGE_CHARGE = 40;
+    public static final int JUDGE_BEAM = 30;
     public static final int CROWN_TICKS = 15 * 20;
 
     private static final Map<UUID, long[]> READY = new HashMap<>();
-    private static final List<Star> STARS = new ArrayList<>();
+    private static final List<Task> TASKS = new ArrayList<>();
     private static final Map<UUID, Long> CROWNS = new HashMap<>();
 
-    private record Star(ServerLevel level, UUID caster, Vec3 target, long impact) {}
+    /** Отложенное действие способности: выполнится в момент at, если заклинатель всё ещё в том же мире. */
+    private record Task(long at, ServerLevel level, UUID caster, Consumer<ServerPlayer> action) {}
+
+    private static void later(ServerPlayer player, long at, Consumer<ServerPlayer> action) {
+        TASKS.add(new Task(at, player.serverLevel(), player.getUUID(), action));
+    }
 
     public static void cast(ServerPlayer player, int ability) {
         if (player.isSpectator()) return;
@@ -63,79 +75,85 @@ public class SunAbilities {
         }
         ready[ability] = now + COOLDOWN[ability];
         switch (ability) {
-            case BEAM -> beam(player);
-            case FLARE -> flare(player);
-            case STARFALL -> starfall(player, now);
+            case BEAM -> blades(player, now);
+            case FLARE -> pillars(player, now);
+            case STARFALL -> judgment(player, now);
             default -> crown(player, now);
         }
     }
 
-    // ---- ЛКМ: луч, прошивает всех на пути
-    private static void beam(ServerPlayer player) {
+    // ---- ЛКМ: пять клинков света появляются за спиной и по очереди летят в цель
+    private static void blades(ServerPlayer player, long now) {
         ServerLevel level = player.serverLevel();
         Vec3 eye = player.getEyePosition();
-        Vec3 end = player.pick(BEAM_RANGE, 1.0F, false).getLocation();
-        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, new AABB(eye, end).inflate(1.0),
+        Vec3 end = player.pick(BLADE_RANGE, 1.0F, false).getLocation();
+        double best = eye.distanceToSqr(end);
+        Vec3 aimed = null;
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(eye, end).inflate(1.0),
                 e -> isEnemy(player, e))) {
-            if (target.getBoundingBox().inflate(0.5).clip(eye, end).isPresent()) {
-                hurt(player, target, 16.0F);
+            if (e.getBoundingBox().inflate(0.4).clip(eye, end).isPresent() && eye.distanceToSqr(e.position()) < best) {
+                best = eye.distanceToSqr(e.position());
+                aimed = e.getBoundingBox().getCenter();
             }
         }
-        // луч начинается чуть ниже и правее глаз, чтобы не закрывать обзор
-        Vec3 look = player.getLookAngle();
-        Vec3 side = look.cross(new Vec3(0, 1, 0));
-        side = side.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : side.normalize();
-        Vec3 from = eye.add(look.scale(0.6)).add(side.scale(0.35)).add(0, -0.3, 0);
-        send(player, BEAM, 12, from, end);
-        level.sendParticles(ParticleTypes.FLAME, end.x, end.y, end.z, 20, 0.2, 0.2, 0.2, 0.08);
-        sound(level, eye, SoundEvents.BLAZE_SHOOT, 0.8F, 1.6F);
-        sound(level, end, SoundEvents.FIRECHARGE_USE, 0.9F, 1.3F);
-    }
-
-    // ---- ПКМ: круговая вспышка с отбрасыванием
-    private static void flare(ServerPlayer player) {
-        ServerLevel level = player.serverLevel();
-        Vec3 c = player.position().add(0, 1.0, 0);
-        for (LivingEntity target : around(level, player, c, FLARE_RADIUS)) {
-            hurt(player, target, 14.0F);
-            target.knockback(1.8, c.x - target.getX(), c.z - target.getZ());
-            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 2));
-            target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0));
-            target.hurtMarked = true;
+        Vec3 target = aimed != null ? aimed : end;
+        send(player, BEAM, BLADE_FIRST + BLADE_STEP * BLADES + BLADE_FLIGHT + 8, eye, target);
+        sound(level, eye, SoundEvents.BEACON_POWER_SELECT, 0.8F, 1.8F);
+        for (int i = 0; i < BLADES; i++) {
+            later(player, now + BLADE_FIRST + (long) BLADE_STEP * i + BLADE_FLIGHT, caster -> {
+                for (LivingEntity e : around(level, caster, target, 2.5)) hurt(caster, e, 7.0F);
+                level.sendParticles(ParticleTypes.END_ROD, target.x, target.y, target.z, 14, 0.1, 0.1, 0.1, 0.2);
+                sound(level, target, SoundEvents.FIRECHARGE_USE, 0.7F, 1.7F);
+            });
         }
-        send(player, FLARE, 18, player.position(), player.position());
-        level.sendParticles(ParticleTypes.FLASH, c.x, c.y, c.z, 1, 0, 0, 0, 0);
-        level.sendParticles(ParticleTypes.END_ROD, c.x, c.y, c.z, 80, 0.3, 0.3, 0.3, 0.45);
-        sound(level, c, SoundEvents.BEACON_POWER_SELECT, 1.4F, 1.5F);
-        sound(level, c, SoundEvents.DRAGON_FIREBALL_EXPLODE, 1.0F, 1.4F);
     }
 
-    // ---- Shift+ПКМ: солнце падает в точку взгляда
-    private static void starfall(ServerPlayer player, long now) {
+    // ---- ПКМ: солнечная печать под ногами, затем из неё бьют столпы света
+    private static void pillars(ServerPlayer player, long now) {
         ServerLevel level = player.serverLevel();
-        Vec3 target = player.pick(40.0, 1.0F, false).getLocation();
-        STARS.add(new Star(level, player.getUUID(), target, now + STAR_FALL_TICKS));
-        send(player, STARFALL, STAR_FALL_TICKS + 24, target, target);
-        sound(level, target, SoundEvents.BEACON_ACTIVATE, 2.0F, 0.6F);
-        sound(level, player.position(), SoundEvents.TOTEM_USE, 0.6F, 0.8F);
+        Vec3 c = player.position();
+        send(player, FLARE, 40, c, c);
+        sound(level, c, SoundEvents.BEACON_ACTIVATE, 1.2F, 1.8F);
+        later(player, now + PILLAR_DELAY, caster -> {
+            for (LivingEntity e : around(level, caster, c, PILLAR_RADIUS)) {
+                hurt(caster, e, 18.0F);
+                e.knockback(0.9, c.x - e.getX(), c.z - e.getZ());
+                e.setDeltaMovement(e.getDeltaMovement().add(0, 0.7, 0));
+                e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0));
+                e.hurtMarked = true;
+            }
+            level.sendParticles(ParticleTypes.FLAME, c.x, c.y + 0.2, c.z, 150, 3.5, 0.1, 3.5, 0.1);
+            sound(level, c, SoundEvents.DRAGON_FIREBALL_EXPLODE, 1.4F, 1.2F);
+        });
     }
 
-    private static void impact(Star star) {
-        ServerPlayer caster = star.level.getServer().getPlayerList().getPlayer(star.caster);
-        if (caster == null || caster.level() != star.level) return;
-        Vec3 c = star.target;
-        for (LivingEntity target : around(star.level, caster, c, STAR_RADIUS)) {
-            float k = (float) Math.max(0.0, 1.0 - target.position().distanceTo(c) / (STAR_RADIUS * 2.0));
-            hurt(caster, target, 60.0F * k);
-            target.knockback(2.5, c.x - target.getX(), c.z - target.getZ());
-            target.setDeltaMovement(target.getDeltaMovement().add(0, 0.6, 0));
-            target.hurtMarked = true;
+    // ---- Shift+ПКМ: Суд Солнца - печать в точке взгляда, накопление и огромный столп света с неба
+    private static void judgment(ServerPlayer player, long now) {
+        ServerLevel level = player.serverLevel();
+        Vec3 c = player.pick(48.0, 1.0F, false).getLocation();
+        send(player, STARFALL, JUDGE_CHARGE + JUDGE_BEAM + 16, c, c);
+        sound(level, c, SoundEvents.BEACON_ACTIVATE, 3.0F, 0.5F);
+        sound(level, player.position(), SoundEvents.TOTEM_USE, 0.6F, 0.7F);
+        later(player, now + JUDGE_CHARGE, caster -> {
+            level.sendParticles(ParticleTypes.FLASH, c.x, c.y + 1, c.z, 3, 1, 1, 1, 0);
+            sound(level, c, SoundEvents.LIGHTNING_BOLT_THUNDER, 3.0F, 0.6F);
+        });
+        for (int i = 0; i < JUDGE_BEAM; i += 5) {
+            later(player, now + JUDGE_CHARGE + i, caster -> {
+                for (LivingEntity e : around(level, caster, c, JUDGE_RADIUS)) hurt(caster, e, 8.0F);
+                level.sendParticles(ParticleTypes.LAVA, c.x, c.y + 0.3, c.z, 15, 2.5, 0.2, 2.5, 0);
+                sound(level, c, SoundEvents.BLAZE_SHOOT, 2.0F, 0.6F);
+            });
         }
-        star.level.sendParticles(ParticleTypes.FLASH, c.x, c.y + 1, c.z, 3, 1, 1, 1, 0);
-        star.level.sendParticles(ParticleTypes.LAVA, c.x, c.y + 0.5, c.z, 60, 3, 0.5, 3, 0);
-        star.level.sendParticles(ParticleTypes.FLAME, c.x, c.y + 0.5, c.z, 200, 1, 0.5, 1, 0.4);
-        sound(star.level, c, SoundEvents.LIGHTNING_BOLT_THUNDER, 3.0F, 0.7F);
-        sound(star.level, c, SoundEvents.DRAGON_FIREBALL_EXPLODE, 3.0F, 0.5F);
+        later(player, now + JUDGE_CHARGE + JUDGE_BEAM, caster -> {
+            for (LivingEntity e : around(level, caster, c, PILLAR_RADIUS)) {
+                hurt(caster, e, 20.0F);
+                e.knockback(2.5, c.x - e.getX(), c.z - e.getZ());
+                e.hurtMarked = true;
+            }
+            level.sendParticles(ParticleTypes.FLAME, c.x, c.y + 0.5, c.z, 250, 1, 0.5, 1, 0.45);
+            sound(level, c, SoundEvents.DRAGON_FIREBALL_EXPLODE, 3.0F, 0.5F);
+        });
     }
 
     // ---- Shift+ЛКМ: корона солнца - нимб, огненные сферы и усиления на 15 секунд
@@ -156,12 +174,18 @@ public class SunAbilities {
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
         long now = event.getServer().overworld().getGameTime();
-        for (Iterator<Star> it = STARS.iterator(); it.hasNext(); ) {
-            Star star = it.next();
-            if (now >= star.impact) {
+        // сначала забираем наступившие действия из списка, потом выполняем
+        List<Task> due = new ArrayList<>();
+        for (Iterator<Task> it = TASKS.iterator(); it.hasNext(); ) {
+            Task task = it.next();
+            if (now >= task.at) {
                 it.remove();
-                impact(star);
+                due.add(task);
             }
+        }
+        for (Task task : due) {
+            ServerPlayer caster = event.getServer().getPlayerList().getPlayer(task.caster);
+            if (caster != null && caster.level() == task.level) task.action.accept(caster);
         }
         for (Iterator<Map.Entry<UUID, Long>> it = CROWNS.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<UUID, Long> entry = it.next();
@@ -183,7 +207,7 @@ public class SunAbilities {
     @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent event) {
         READY.clear();
-        STARS.clear();
+        TASKS.clear();
         CROWNS.clear();
     }
 

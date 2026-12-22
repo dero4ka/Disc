@@ -108,9 +108,9 @@
   "staff.throwndiscs.ability.grow": "Use: grow plants around the target",
   "staff.throwndiscs.ability.pull": "Use: pull everything toward you",
   "item.throwndiscs.sun_blessing": "Improved Blessing of the Sun",
-  "tooltip.throwndiscs.sun_blessing.beam": "LMB: Solar Lance - 32 block beam",
-  "tooltip.throwndiscs.sun_blessing.flare": "RMB: Solar Flare - shockwave around you (8s)",
-  "tooltip.throwndiscs.sun_blessing.star": "Shift+RMB: Sunfall - at your aim point (45s)",
+  "tooltip.throwndiscs.sun_blessing.beam": "LMB: Solar Blades - five blades of light (3s)",
+  "tooltip.throwndiscs.sun_blessing.flare": "RMB: Solar Pillars - sigil and pillars around you (10s)",
+  "tooltip.throwndiscs.sun_blessing.star": "Shift+RMB: Judgment of the Sun - sky beam at your aim point (45s)",
   "tooltip.throwndiscs.sun_blessing.crown": "Shift+LMB: Sun Crown - halo, wings and buffs (60s)",
   "message.throwndiscs.sun_cooldown": "Cooldown: %ss"
 }

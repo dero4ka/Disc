@@ -108,9 +108,9 @@
   "staff.throwndiscs.ability.grow": "ПКМ: вырастить растения вокруг цели",
   "staff.throwndiscs.ability.pull": "ПКМ: притянуть всех к себе",
   "item.throwndiscs.sun_blessing": "Улучшенное Благословение Солнца",
-  "tooltip.throwndiscs.sun_blessing.beam": "ЛКМ: Солнечное копьё — луч на 32 блока",
-  "tooltip.throwndiscs.sun_blessing.flare": "ПКМ: Солнечная вспышка — волна вокруг вас (8 с)",
-  "tooltip.throwndiscs.sun_blessing.star": "Shift+ПКМ: Падение Солнца — по точке взгляда (45 с)",
+  "tooltip.throwndiscs.sun_blessing.beam": "ЛКМ: Солнечные клинки — пять клинков света в цель (3 с)",
+  "tooltip.throwndiscs.sun_blessing.flare": "ПКМ: Солнечные столпы — печать и столпы вокруг вас (10 с)",
+  "tooltip.throwndiscs.sun_blessing.star": "Shift+ПКМ: Суд Солнца — столп света с неба по точке взгляда (45 с)",
   "tooltip.throwndiscs.sun_blessing.crown": "Shift+ЛКМ: Корона Солнца — нимб, крылья и усиления (60 с)",
   "message.throwndiscs.sun_cooldown": "Перезарядка: %s с"
 }
