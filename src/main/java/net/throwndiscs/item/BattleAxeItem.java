@@ -49,7 +49,7 @@ public class BattleAxeItem extends AxeItem {
     public static final float SLAM_MIN_FALL = 3.0F;     // минимальная высота падения для удара молний
     public static final float SLAM_BASE_DAMAGE = 30.0F;
     public static final double SLAM_RADIUS = 5.0;
-    public static final int SLAM_COOLDOWN = 60;         // 3 секунды
+    public static final int SLAM_COOLDOWN = 40 * 20;    // 40 секунд
     public static final double FLY_SPEED = 0.9;         // блоков за тик (около 18 блоков в секунду)
 
     public BattleAxeItem() {

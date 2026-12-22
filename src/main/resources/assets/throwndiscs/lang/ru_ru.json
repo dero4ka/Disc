@@ -21,7 +21,7 @@
   "item.throwndiscs.warden_mace": "Булава Вардена",
   "item.throwndiscs.battle_axe": "Секира",
   "tooltip.throwndiscs.battle_axe.use": "Зажать ПКМ: полёт по направлению взгляда",
-  "tooltip.throwndiscs.battle_axe.slam": "Приземление с высоты 3+ блоков с зажатой ПКМ: удар молний",
+  "tooltip.throwndiscs.battle_axe.slam": "Приземление с высоты 3+ блоков с зажатой ПКМ: удар молний (перезарядка 40 с)",
   "enchantment.throwndiscs.endless_suffering": "Бесконечные страдания",
   "enchantment.throwndiscs.ricochet": "Рикошет",
   "tooltip.throwndiscs.disc.damage": "Урон броском: %s, дальность: %s (+%s за отскок)",
@@ -36,7 +36,7 @@
   "tooltip.throwndiscs.dome_remote.use": "ПКМ: синий купол вокруг вас на 20 с",
   "tooltip.throwndiscs.dome_remote.reflect": "Отражает любые атаки и снаряды обратно во врага",
   "tooltip.throwndiscs.dome_remote.buffs": "Пока купол активен: Скорость II и Сила II",
-  "tooltip.throwndiscs.dome_remote.cooldown": "Перезарядка: 2 мин",
+  "tooltip.throwndiscs.dome_remote.cooldown": "Перезарядка: 1 мин",
   "item.throwndiscs.dome_blade": "Клинок Купола",
   "item.throwndiscs.drone_remote": "Пульт FPV-дрона",
   "entity.throwndiscs.drone": "Шершень FPV",
@@ -106,5 +106,11 @@
   "staff.throwndiscs.ability.soul": "ПКМ: вытянуть жизнь из цели",
   "staff.throwndiscs.ability.sonic": "ПКМ: звуковой удар лучом",
   "staff.throwndiscs.ability.grow": "ПКМ: вырастить растения вокруг цели",
-  "staff.throwndiscs.ability.pull": "ПКМ: притянуть всех к себе"
+  "staff.throwndiscs.ability.pull": "ПКМ: притянуть всех к себе",
+  "item.throwndiscs.sun_blessing": "Улучшенное Благословение Солнца",
+  "tooltip.throwndiscs.sun_blessing.beam": "ЛКМ: Солнечное копьё — луч на 32 блока",
+  "tooltip.throwndiscs.sun_blessing.flare": "ПКМ: Солнечная вспышка — волна вокруг вас (8 с)",
+  "tooltip.throwndiscs.sun_blessing.star": "Shift+ПКМ: Падение Солнца — по точке взгляда (45 с)",
+  "tooltip.throwndiscs.sun_blessing.crown": "Shift+ЛКМ: Корона Солнца — нимб, крылья и усиления (60 с)",
+  "message.throwndiscs.sun_cooldown": "Перезарядка: %s с"
 }

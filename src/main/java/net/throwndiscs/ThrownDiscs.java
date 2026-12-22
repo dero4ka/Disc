@@ -47,6 +47,7 @@ public class ThrownDiscs {
             event.accept(ModItems.DOME_BLADE.get());
             event.accept(ModItems.DRONE_REMOTE.get());
             event.accept(ModItems.KING_STAFF.get());
+            event.accept(ModItems.SUN_BLESSING.get());
             // Книги зачарований дисков: уровни I-V. Выше уровня из стола их можно сращивать на наковальне до V.
             addBooks(event, lookup, ModEnchantments.SOARING, MAX_ENCHANT_LEVEL);
             addBooks(event, lookup, ModEnchantments.SEEKING, MAX_ENCHANT_LEVEL);

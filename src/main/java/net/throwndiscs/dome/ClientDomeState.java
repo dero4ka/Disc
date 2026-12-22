@@ -25,7 +25,27 @@ public final class ClientDomeState {
 
     private static final Map<Integer, List<Hit>> HITS = new HashMap<>();
 
+    /** id сущности -> игровое время, когда её купол погаснет. */
+    private static final Map<Integer, Long> DOMES = new HashMap<>();
+
     private ClientDomeState() {}
+
+    public static void sync(int entityId, int remaining, long gameTime) {
+        if (remaining > 0) DOMES.put(entityId, gameTime + remaining);
+        else DOMES.remove(entityId);
+    }
+
+    /** Сколько тиков куполу осталось жить (0 - купола нет). */
+    public static int remaining(int entityId, long gameTime) {
+        Long end = DOMES.get(entityId);
+        if (end == null) return 0;
+        long left = end - gameTime;
+        if (left <= 0 || left > DomeEvents.DURATION_TICKS + 20) {   // истёк или остался от другого мира
+            DOMES.remove(entityId);
+            return 0;
+        }
+        return (int) left;
+    }
 
     public static void addHit(int entityId, float x, float y, float z, long gameTime) {
         List<Hit> list = HITS.computeIfAbsent(entityId, k -> new ArrayList<>());
@@ -49,5 +69,6 @@ public final class ClientDomeState {
 
     public static void clear() {
         HITS.clear();
+        DOMES.clear();
     }
 }

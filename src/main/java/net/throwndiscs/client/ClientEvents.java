@@ -8,12 +8,15 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.throwndiscs.ThrownDiscs;
 import net.throwndiscs.entity.DiscEntity;
 import net.throwndiscs.item.BattleAxeItem;
+import net.throwndiscs.item.SunBlessingItem;
+import net.throwndiscs.network.SunCastPayload;
 import net.throwndiscs.network.GrapplePayload;
 import net.throwndiscs.registry.ModEnchantments;
 
@@ -26,6 +29,17 @@ public class ClientEvents {
                 && event.getEntity().isShiftKeyDown() && event.getItemStack().isEmpty()) {
             PacketDistributor.sendToServer(new GrapplePayload());
         }
+    }
+
+    /** ЛКМ с Благословением Солнца (в воздух, по блоку или мобу): способность вместо обычного удара. */
+    @SubscribeEvent
+    public static void onAttackKey(InputEvent.InteractionKeyMappingTriggered event) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (!event.isAttack() || player == null) return;
+        if (!(player.getMainHandItem().getItem() instanceof SunBlessingItem)) return;
+        PacketDistributor.sendToServer(new SunCastPayload(0));
+        event.setCanceled(true);
+        event.setSwingHand(true);
     }
 
     /** То же при наведении на блок: если в полёте свой диск с Крюком - тянемся, а блок не открываем. */

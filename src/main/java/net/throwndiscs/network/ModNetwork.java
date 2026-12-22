@@ -13,6 +13,9 @@ import net.throwndiscs.dome.ClientDomeState;
 import net.throwndiscs.entity.DroneEntity;
 import net.throwndiscs.item.DroneRemoteItem;
 import net.throwndiscs.item.KingStaffItem;
+import net.throwndiscs.item.SunBlessingItem;
+import net.throwndiscs.sun.ClientSunState;
+import net.throwndiscs.sun.SunAbilities;
 
 @EventBusSubscriber(modid = ThrownDiscs.MODID, bus = EventBusSubscriber.Bus.MOD)
 public class ModNetwork {
@@ -29,6 +32,10 @@ public class ModNetwork {
         registrar.playToClient(DomeHitPayload.TYPE, DomeHitPayload.STREAM_CODEC, (payload, context) ->
                 context.enqueueWork(() -> ClientDomeState.addHit(payload.entityId(),
                         payload.dx(), payload.dy(), payload.dz(), context.player().level().getGameTime())));
+        // Сам купол: эффекты чужих игроков клиент не получает, поэтому сервер сообщает о куполе отдельно
+        registrar.playToClient(DomeSyncPayload.TYPE, DomeSyncPayload.STREAM_CODEC, (payload, context) ->
+                context.enqueueWork(() -> ClientDomeState.sync(payload.entityId(), payload.remaining(),
+                        context.player().level().getGameTime())));
         // FPV-дрон: ввод пилота (клиент -> сервер) и начало/конец управления (сервер -> клиент)
         registrar.playToServer(DroneInputPayload.TYPE, DroneInputPayload.STREAM_CODEC, (payload, context) ->
                 context.enqueueWork(() -> {
@@ -52,6 +59,16 @@ public class ModNetwork {
                         DroneRemoteItem.handleMenu(player, payload.action(), payload.typeIndex());
                     }
                 }));
+        // Благословение Солнца: ЛКМ (клиент -> сервер) и эффекты (сервер -> клиент)
+        registrar.playToServer(SunCastPayload.TYPE, SunCastPayload.STREAM_CODEC, (payload, context) ->
+                context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player
+                            && player.getMainHandItem().getItem() instanceof SunBlessingItem) {
+                        SunAbilities.cast(player, player.isShiftKeyDown() ? SunAbilities.CROWN : SunAbilities.BEAM);
+                    }
+                }));
+        registrar.playToClient(SunFxPayload.TYPE, SunFxPayload.STREAM_CODEC, (payload, context) ->
+                context.enqueueWork(() -> ClientSunState.add(payload, context.player().level().getGameTime())));
         registrar.playToServer(StaffCommandPayload.TYPE, StaffCommandPayload.STREAM_CODEC, (payload, context) ->
                 context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player) {

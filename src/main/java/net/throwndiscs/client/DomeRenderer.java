@@ -12,7 +12,6 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -21,7 +20,6 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.throwndiscs.ThrownDiscs;
 import net.throwndiscs.dome.ClientDomeState;
 import net.throwndiscs.dome.DomeEvents;
-import net.throwndiscs.registry.ModEffects;
 
 /**
  * Рисует синий купол вокруг каждого игрока с эффектом "Купол" (включая вас самих - изнутри).
@@ -77,16 +75,16 @@ public class DomeRenderer {
         RenderType inner = null;
 
         for (AbstractClientPlayer p : level.players()) {
-            MobEffectInstance inst = p.getEffect(ModEffects.DOME);
-            if (inst == null) continue;
+            int left = ClientDomeState.remaining(p.getId(), now);
+            if (left <= 0 || !p.isAlive()) continue;
 
             Vec3 pos = p.getPosition(pt);
             Vec3 c = pos.add(0.0, p.getBbHeight() * 0.5, 0.0);
             if (c.distanceToSqr(cam) > 96.0 * 96.0) continue;
 
             // --- жизненный цикл: появление, мерцание перед концом, схлопывание
-            float age = DomeEvents.DURATION_TICKS - inst.getDuration() + pt;
-            float rem = inst.getDuration() - pt;
+            float age = DomeEvents.DURATION_TICKS - left + pt;
+            float rem = left - pt;
             float scale = 1.0F;
             float intensity = 1.0F;
             if (age < 10.0F) {                                   // выстрел с отскоком (easeOutBack)

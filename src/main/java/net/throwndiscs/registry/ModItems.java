@@ -12,6 +12,7 @@ import net.throwndiscs.item.DomeBladeItem;
 import net.throwndiscs.item.DomeRemoteItem;
 import net.throwndiscs.item.DroneRemoteItem;
 import net.throwndiscs.item.KingStaffItem;
+import net.throwndiscs.item.SunBlessingItem;
 import net.throwndiscs.item.WardenMaceItem;
 
 public class ModItems {
@@ -39,7 +40,7 @@ public class ModItems {
             ITEMS.register("battle_axe", BattleAxeItem::new);
     public static final DeferredItem<BloodySwordItem> BLOODY_SWORD =
             ITEMS.register("bloody_sword", BloodySwordItem::new);
-    // Пульт купола: ПКМ - синяя сфера на 20 с (DomeEvents), перезарядка 2 мин
+    // Пульт купола: ПКМ - синяя сфера на 20 с (DomeEvents), перезарядка 1 мин
     public static final DeferredItem<DomeRemoteItem> DOME_REMOTE =
             ITEMS.register("dome_remote", DomeRemoteItem::new);
     // Клинок Купола: меч, ПКМ включает тот же купол, что и пульт (DomeBladeItem)
@@ -52,6 +53,10 @@ public class ModItems {
     public static final DeferredItem<KingStaffItem> KING_STAFF =
             ITEMS.register("king_staff", KingStaffItem::new);
 
+
+    // Улучшенное Благословение Солнца: 4 способности на ЛКМ/ПКМ и с Shift (sun/SunAbilities)
+    public static final DeferredItem<SunBlessingItem> SUN_BLESSING =
+            ITEMS.register("sun_blessing", SunBlessingItem::new);
 
     // Призрачные диски: только визуал для копий от "Раздвоения". Предметами в игре не используются,
     // в творческой вкладке их нет, дисками (броском/возвратом) они не являются.

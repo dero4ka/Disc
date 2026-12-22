@@ -33,6 +33,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.throwndiscs.ThrownDiscs;
 import net.throwndiscs.entity.DiscEntity;
 import net.throwndiscs.network.DomeHitPayload;
+import net.throwndiscs.network.DomeSyncPayload;
 import net.throwndiscs.registry.ModEffects;
 
 /**
@@ -48,7 +49,7 @@ import net.throwndiscs.registry.ModEffects;
 public class DomeEvents {
     public static final double RADIUS = 3.2;
     public static final int DURATION_TICKS = 20 * 20;      // 20 секунд
-    public static final int COOLDOWN_TICKS = 2 * 60 * 20;  // 2 минуты
+    public static final int COOLDOWN_TICKS = 60 * 20;      // 1 минута
     public static final int BUFF_AMPLIFIER = 1;            // уровень II
 
     private static final int WAVE_TICKS = 14;
@@ -114,6 +115,8 @@ public class DomeEvents {
         player.addEffect(new MobEffectInstance(ModEffects.DOME, DURATION_TICKS, 0, false, false, true));
         player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, DURATION_TICKS, BUFF_AMPLIFIER, false, true, true));
         player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, DURATION_TICKS, BUFF_AMPLIFIER, false, true, true));
+
+        sync(player, DURATION_TICKS);
 
         Vec3 c = center(player);
         sound(level, c, SoundEvents.BEACON_ACTIVATE, 1.1F, 1.45F);
@@ -218,6 +221,10 @@ public class DomeEvents {
             }
         }
         if (sp.tickCount % 30 == 0) sound(level, c, SoundEvents.BEACON_AMBIENT, 0.35F, 1.7F);
+
+        // раз в полсекунды напоминаем клиентам о куполе (так его видят и те, кто подошёл позже)
+        MobEffectInstance dome = sp.getEffect(ModEffects.DOME);
+        if (dome != null && sp.tickCount % 10 == 0) sync(sp, dome.getDuration());
 
         deflectProjectiles(level, sp, c);
     }
@@ -340,6 +347,10 @@ public class DomeEvents {
                 new DomeHitPayload(domed.getId(), (float) dir.x, (float) dir.y, (float) dir.z));
     }
 
+    private static void sync(LivingEntity entity, int remaining) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, new DomeSyncPayload(entity.getId(), remaining));
+    }
+
     @SubscribeEvent
     public static void onEffectExpired(MobEffectEvent.Expired event) {
         collapse(event.getEntity(), event.getEffectInstance());
@@ -354,6 +365,7 @@ public class DomeEvents {
     private static void collapse(LivingEntity entity, MobEffectInstance inst) {
         if (inst == null || !(inst.getEffect().value() instanceof DomeEffect)) return;
         if (!(entity.level() instanceof ServerLevel level)) return;
+        sync(entity, 0);
         Vec3 c = center(entity);
         for (int i = 0; i < 90; i++) {
             Vec3 v = randomUnit(level);

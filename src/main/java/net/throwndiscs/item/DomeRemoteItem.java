@@ -15,7 +15,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.throwndiscs.dome.DomeEvents;
 
-/** Пульт купола: ПКМ включает синий купол на 20 секунд, перезарядка 2 минуты. */
+/** Пульт купола: ПКМ включает синий купол на 20 секунд, перезарядка 1 минута. */
 public class DomeRemoteItem extends Item {
     public DomeRemoteItem() {
         super(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
