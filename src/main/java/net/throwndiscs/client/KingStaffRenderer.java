@@ -42,10 +42,10 @@ public class KingStaffRenderer extends BlockEntityWithoutLevelRenderer {
         }
         Block block = KingStaffItem.getBlock(stack);
         if (block == Blocks.AIR) return;
-        // голова: блок размером 8 пикселей в оправе (низ - на высоте 20.8 пикселя, по центру)
+        // блок размером 8 пикселей между плечами скобы, прижат к её вертикальной планке
         pose.pushPose();
         try {
-            pose.translate(4.0F / 16.0F, 20.8F / 16.0F, 4.0F / 16.0F);
+            pose.translate(3.0F / 16.0F, 20.2F / 16.0F, 4.0F / 16.0F);
             pose.scale(0.5F, 0.5F, 0.5F);
             BlockState state = block.defaultBlockState();
             if (state.getRenderShape() == RenderShape.MODEL) {
